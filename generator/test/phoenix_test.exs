@@ -216,7 +216,9 @@ defmodule Prism.Generator.PhoenixTest do
       assigns = %{}
 
       assert html(~H"<Kit.text_field invalid />") ==
-               norm(~s(<input aria-invalid="true" class="kit-text-field kit-text-field--invalid"/>))
+               norm(
+                 ~s(<input aria-invalid="true" class="kit-text-field kit-text-field--invalid"/>)
+               )
 
       assert html(~H"<Kit.button loading>Save</Kit.button>") ==
                norm(

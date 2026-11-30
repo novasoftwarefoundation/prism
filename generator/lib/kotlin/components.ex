@@ -1061,6 +1061,7 @@ defmodule Prism.Generator.Kotlin.Components do
         "" -> ""
         call -> ".#{String.trim_trailing(call, ".")}\n                        "
       end
+
     # The list's and the options' states are the options' (in `Option`), not the select's.
     listed =
       for s <- spec.states,
