@@ -118,7 +118,10 @@ defmodule Prism.Generator.React do
     for {path, body} <-
           components ++
             metadata ++
-            [{"src/helpers.ts", helpers(field?)}, {"src/index.ts", index(specs, field?) <> exports}],
+            [
+              {"src/helpers.ts", helpers(field?)},
+              {"src/index.ts", index(specs, field?) <> exports}
+            ],
         do: {path, body, design.file}
   end
 
@@ -805,8 +808,7 @@ defmodule Prism.Generator.React do
       {:el, control.element,
        ["ref={ref}"] ++
          natives(spec, nil) ++
-         control_aria(spec) ++ ["{...rest}", "className=#{js_str(control.class)}"],
-       []}
+         control_aria(spec) ++ ["{...rest}", "className=#{js_str(control.class)}"], []}
 
     # The part is there in this branch.
     parts = for p <- parts, node <- child(p, spec), do: with({:cond, _, el} <- node, do: el)

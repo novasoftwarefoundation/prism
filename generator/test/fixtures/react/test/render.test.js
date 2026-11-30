@@ -23,7 +23,9 @@ const norm = (markup) =>
 
 const onChange = () => {};
 
-const html = (element) => norm(renderToStaticMarkup(element));
+// React's useId writes ":R0:" in React 18 and "_R_0_" in 19: the tests write "ID".
+const html = (element) =>
+  norm(renderToStaticMarkup(element).replace(/:R[0-9a-z]*:|_R_[0-9a-z]*_/g, "ID"));
 
 const classes = (markup) => [
   ...new Set([...markup.matchAll(/class="([^"]*)"/g)].flatMap(([, list]) => list.split(" "))),
@@ -46,7 +48,7 @@ describe("every component", () => {
     );
     assert.equal(
       html(h(Kit.Field, { label: "Name" }, "CONTROL")),
-      norm('<div class="kit-field"><label class="kit-field__label" id="_R_0_-label">Name</label>CONTROL</div>'),
+      norm('<div class="kit-field"><label class="kit-field__label" id="ID-label">Name</label>CONTROL</div>'),
     );
     assert.equal(
       html(h(Kit.RadioGroup, null, "RADIOS")),
@@ -412,8 +414,8 @@ describe("parts", () => {
         ),
       ),
       norm(
-        '<div class="kit-field"><label for="name" id="_R_0_-label" class="kit-field__label">Name</label>CONTROL' +
-          '<p id="_R_0_-error-message" class="kit-field__error-message">Required</p></div>',
+        '<div class="kit-field"><label for="name" id="ID-label" class="kit-field__label">Name</label>CONTROL' +
+          '<p id="ID-error-message" class="kit-field__error-message">Required</p></div>',
       ),
     );
   });
