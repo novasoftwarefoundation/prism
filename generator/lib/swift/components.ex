@@ -64,7 +64,9 @@ defmodule Prism.Generator.Swift.Components do
   its icon takes the text color around it, not the menu's tint, and has room
   in the field's padding on its side as it grows with Dynamic Type (at least
   its width with its inset on either side); a spinner
-  keeps the `ProgressView`'s label and value for VoiceOver; a
+  keeps the `ProgressView`'s label and value for VoiceOver; a field gives
+  its control its label as its accessibility label, with its error message
+  after it while it is invalid, and hides them as elements of their own; a
   text field's placeholder color is in its modifier's `prompt(_:)`, since a
   modifier can't reach a `TextField`'s prompt; a step indicator has tabular
   numbers; a field, a text field and a message bar take the width they are
@@ -919,16 +921,56 @@ defmodule Prism.Generator.Swift.Components do
       for p <- slots, do: %{name: Swift.ident(p), type: "Text?", default: "nil", label: true}
 
     given = Map.new(slots, &{"with#{Swift.pascal(&1)}", "#{Swift.ident(&1)} != nil"})
+    invalid? = Enum.any?(args, &(&1.name == "invalid"))
 
-    rows =
-      Enum.map_join(parts, "", fn p ->
-        "            if let #{Swift.ident(p)} { #{Swift.ident(p)}.#{ctx.lower}Look(looks.#{Swift.ident(p)}) }\n"
-      end)
+    # VoiceOver reads the label and the error message with the control, so they are no
+    # stops of their own: the error message while the field is invalid (always without an
+    # invalid state).
+    hidden = %{
+      label: "true",
+      error_message: if(invalid?, do: "invalid", else: "true")
+    }
 
-    [before, after_] = split_rows(rows, parts, :label)
+    row = fn p ->
+      x = Swift.ident(p)
+
+      "            if let #{x} {\n" <>
+        "                #{x}.#{ctx.lower}Look(looks.#{x}).accessibilityHidden(#{Map.get(hidden, p, "false")})\n" <>
+        "            }\n"
+    end
+
+    before = Enum.map_join(Enum.filter(parts, &(&1 == :label)), "", row)
+    after_ = Enum.map_join(Enum.reject(parts, &(&1 == :label)), "", row)
+
+    label_arg = if :label in slots, do: "label", else: "nil"
+
+    error_arg =
+      cond do
+        :error_message not in slots -> "nil"
+        invalid? -> "invalid ? errorMessage : nil"
+        true -> "errorMessage"
+      end
 
     """
+    /// What a field gives its control for VoiceOver: the label as the control's name, and the
+    /// error message after it while the field is invalid.
+    struct #{m}FieldAccessibility: ViewModifier {
+        var label: Text?
+        var errorMessage: Text?
+
+        func body(content: Content) -> some View {
+            switch (label, errorMessage) {
+            case let (label?, message?): content.accessibilityLabel(Text("\\(label), \\(message)"))
+            case let (label?, nil): content.accessibilityLabel(label)
+            case let (nil, message?): content.accessibilityLabel(message)
+            case (nil, nil): content
+            }
+        }
+    }
+
     /// #{String.capitalize(article(c.name))}: its label and error message around a control.
+    /// VoiceOver reads the control with the label and, while the field is invalid, the error
+    /// message.
     /// `#{m}Field(label: Text("Email"), errorMessage: error.map(Text.init)) { TextField(…) }`
     public struct #{m}Field<Content: View>: View {
     #{stored(args ++ slot_args)}    var content: Content
@@ -942,7 +984,8 @@ defmodule Prism.Generator.Swift.Components do
         public var body: some View {
             #{let_looks(ctx, c, spec, given, "        ")}
             VStack(alignment: .leading, spacing: 0) {
-    #{before}            content
+    #{before}            content.modifier(
+                    #{m}FieldAccessibility(label: #{label_arg}, errorMessage: #{error_arg}))
     #{after_}        }
             .#{ctx.lower}Look(looks.root)
         }
@@ -1242,12 +1285,6 @@ defmodule Prism.Generator.Swift.Components do
       value = "." <> Enum.at(a.cases, -1)
       if a.label, do: "#{a.name}: #{value}", else: value
     end)
-  end
-
-  defp split_rows(rows, parts, first) do
-    lines = String.split(rows, "\n", trim: true) |> Enum.map(&(&1 <> "\n"))
-    {before, after_} = Enum.split_with(Enum.zip(parts, lines), fn {p, _} -> p == first end)
-    [Enum.map_join(before, &elem(&1, 1)), Enum.map_join(after_, &elem(&1, 1))]
   end
 
   # Arguments one per line, `indent` before each, `sep` after all but the last.

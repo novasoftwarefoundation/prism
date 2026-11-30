@@ -42,7 +42,25 @@ public struct PrismFieldLooks: Sendable, Hashable {
     }
 }
 
+/// What a field gives its control for VoiceOver: the label as the control's name, and the
+/// error message after it while the field is invalid.
+struct PrismFieldAccessibility: ViewModifier {
+    var label: Text?
+    var errorMessage: Text?
+
+    func body(content: Content) -> some View {
+        switch (label, errorMessage) {
+        case let (label?, message?): content.accessibilityLabel(Text("\(label), \(message)"))
+        case let (label?, nil): content.accessibilityLabel(label)
+        case let (nil, message?): content.accessibilityLabel(message)
+        case (nil, nil): content
+        }
+    }
+}
+
 /// A field: its label and error message around a control.
+/// VoiceOver reads the control with the label and, while the field is invalid, the error
+/// message.
 /// `PrismField(label: Text("Email"), errorMessage: error.map(Text.init)) { TextField(…) }`
 public struct PrismField<Content: View>: View {
     public var variant: PrismFieldVariant?
@@ -71,9 +89,14 @@ public struct PrismField<Content: View>: View {
     public var body: some View {
         let looks = PrismFieldLooks(variant, focused: focused, invalid: invalid)
         VStack(alignment: .leading, spacing: 0) {
-            if let label { label.prismLook(looks.label) }
-            content
-            if let errorMessage { errorMessage.prismLook(looks.errorMessage) }
+            if let label {
+                label.prismLook(looks.label).accessibilityHidden(true)
+            }
+            content.modifier(
+                PrismFieldAccessibility(label: label, errorMessage: invalid ? errorMessage : nil))
+            if let errorMessage {
+                errorMessage.prismLook(looks.errorMessage).accessibilityHidden(invalid)
+            }
         }
         .prismLook(looks.root)
     }
