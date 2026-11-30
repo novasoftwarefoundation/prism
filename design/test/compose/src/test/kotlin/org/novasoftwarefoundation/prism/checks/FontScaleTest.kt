@@ -61,7 +61,7 @@ class FontScaleTest(private val name: String) {
             "text field" to { PrismTextField(rememberTextFieldState(TEXT)) },
             "text area" to { PrismTextArea(rememberTextFieldState(TEXT)) },
             "field" to {
-                PrismField(label = TEXT, errorMessage = "Required") {}
+                PrismField(label = TEXT, errorMessage = { Text("Required") }) {}
             },
             "radio" to { PrismRadio(checked = true, onClick = {}) { Text(TEXT) } },
             "select" to { PrismSelect(false, onExpandedChange = {}, label = { Text(TEXT) }) {} },

@@ -43,9 +43,9 @@ defmodule Prism.Generator.Kotlin.Components do
   - **A part the app fills** is a composable slot: the button's `icon` (with
     `iconSide`, `MSide.Start` or `MSide.End`, for a part the app may put at
     either side), a text field's `prefix`, a select's `icon`. While the part
-    is there, the component has its look with that part. A field's `label` and
-    `errorMessage` are text (`String?`), which the field gives its control for
-    TalkBack (ADR 0015).
+    is there, the component has its look with that part. A field's `label` is
+    text (`String?`), which the field gives its control for TalkBack, and its
+    `errorMessage` a slot (ADR 0015).
   - **The states Compose knows come from Compose:** pressed, hovered and
     focused from the `interactionSource` (a field's focus from its control's,
     a select's while its menu is open or its field has focus), disabled from
@@ -67,10 +67,10 @@ defmodule Prism.Generator.Kotlin.Components do
   Compose's `BasicTextField` with a decorator that draws the box, its prefix
   and its placeholder; a select's list is Material's exposed dropdown menu with
   the listbox's look, its options the app's, in `Option`; a field gives its
-  label and, while it is invalid, its error message to its control
-  (`Modifier.mFieldControl()`, which the text field, the text area and the
-  select apply), so TalkBack reads them on the control's node and the field
-  leaves them out as nodes of their own; a step indicator has
+  label to its control (`Modifier.mFieldControl()`, which the text field, the
+  text area and the select apply), so TalkBack reads it on the control's node
+  and the field leaves it out as a node of its own, and its error message is a
+  polite live region, read when it appears; a step indicator has
   tabular numbers; a field, a text field, a select and a message bar take the
   width they are given, as the web's block elements do. A look's colors and
   opacity animate over its transition; a move in the same update happens at
@@ -263,8 +263,9 @@ defmodule Prism.Generator.Kotlin.Components do
     {~r/\btakeOrElse\b/, "androidx.compose.ui.graphics.takeOrElse"},
     {~r/\bRole\b/, "androidx.compose.ui.semantics.Role"},
     {~r/\.clearAndSetSemantics \{/, "androidx.compose.ui.semantics.clearAndSetSemantics"},
-    {~r/\berror\(it\)/, "androidx.compose.ui.semantics.error"},
-    {~r/\breturn semantics \{/, "androidx.compose.ui.semantics.semantics"},
+    {~r/\bsemantics \{/, "androidx.compose.ui.semantics.semantics"},
+    {~r/\bliveRegion = /, "androidx.compose.ui.semantics.liveRegion"},
+    {~r/\bLiveRegionMode\b/, "androidx.compose.ui.semantics.LiveRegionMode"},
     {~r/\btext = AnnotatedString\(/, "androidx.compose.ui.semantics.text"},
     {~r/\bAnnotatedString\(/, "androidx.compose.ui.text.AnnotatedString"},
     {~r/\bText\(text = /, "androidx.compose.material3.Text"},
@@ -892,13 +893,12 @@ defmodule Prism.Generator.Kotlin.Components do
     label? = part?(c, :label)
     error? = part?(c, :error_message)
 
-    invalid? = Enum.any?(args, &(&1.name == "invalid"))
-
-    # The label and the error message are text, so the field can give them to its control
-    # for TalkBack: a control is its own node, which a column around it can't merge.
+    # The label is text, so the field can give it to its control for TalkBack: a control
+    # is its own node, which a column around it can't merge. The error message is the
+    # app's slot, a live region of its own, which TalkBack reads when it appears.
     slots =
       if(label?, do: ["label: String? = null"], else: []) ++
-        if(error?, do: ["errorMessage: String? = null"], else: [])
+        if(error?, do: ["errorMessage: (@Composable () -> Unit)? = null"], else: [])
 
     focus? = Enum.any?(spec.states, &(platform(c, &1.kind) == "focused"))
 
@@ -912,37 +912,32 @@ defmodule Prism.Generator.Kotlin.Components do
         do: "Box(Modifier.onFocusChanged { focused = it.hasFocus }) { content() }",
         else: "content()"
 
-    # The error message is the control's while the field is invalid (without an invalid
-    # state, always).
-    error_given = if invalid?, do: "errorMessage?.takeIf { invalid }", else: "errorMessage"
-    error_taken = if invalid?, do: "if (invalid) taken else Modifier", else: "taken"
-
-    label_row =
+    label_rows =
       if label?,
         do:
-          "        if (label != null) #{m}LookBox(looks.label.animated(), taken) { Text(text = label) }\n",
-        else: ""
+          "    // While a control reads it, the label is the control's, not a node of its own.\n" <>
+            "    val taken = if (field.controls > 0) Modifier.clearAndSetSemantics {} else Modifier\n" <>
+            "    Column(modifier.fillMaxWidth().#{ctx.lower}Box(looks.root.animated())) {\n" <>
+            "        if (label != null) #{m}LookBox(looks.label.animated(), taken) { Text(text = label) }\n",
+        else: "    Column(modifier.fillMaxWidth().#{ctx.lower}Box(looks.root.animated())) {\n"
 
     error_row =
       if error?,
         do:
           "        if (errorMessage != null) {\n" <>
-            "            val message = #{error_taken}\n" <>
-            "            #{m}LookBox(looks.errorMessage.animated(), message) { Text(text = errorMessage) }\n" <>
+            "            val announced = Modifier.semantics { liveRegion = LiveRegionMode.Polite }\n" <>
+            "            #{m}LookBox(looks.errorMessage.animated(), announced) { errorMessage() }\n" <>
             "        }\n",
         else: ""
 
     """
     /**
-     * What #{article(c.name)} gives its control for TalkBack: its label, and its error message
-     * while it is invalid. The design's text field, text area and select take them on their own
-     * node with [#{ctx.lower}FieldControl]; a control of the app's own takes them the same way.
+     * What #{article(c.name)} gives its control for TalkBack: its label. The design's text
+     * field, text area and select take it on their own node with [#{ctx.lower}FieldControl]; a
+     * control of the app's own takes it the same way.
      */
     @Stable
-    public class #{m}FieldSemantics internal constructor(
-        public val label: String?,
-        public val errorMessage: String?,
-    ) {
+    public class #{m}FieldSemantics internal constructor(public val label: String?) {
         internal var controls: Int by mutableIntStateOf(0)
     }
 
@@ -952,8 +947,8 @@ defmodule Prism.Generator.Kotlin.Components do
 
     /**
      * The control of the field around it, if there is one: TalkBack reads the control with the
-     * field's label, and with its error message while the field is invalid, as Material's text
-     * field reads its own; the field then leaves them out as nodes of their own.
+     * field's label, as Material's text field reads its own, and the field leaves the label out
+     * as a node of its own.
      */
     @Composable
     public fun Modifier.#{ctx.lower}FieldControl(): Modifier {
@@ -962,31 +957,22 @@ defmodule Prism.Generator.Kotlin.Components do
             field.controls++
             onDispose { field.controls-- }
         }
-        return semantics {
-            field.label?.let { text = AnnotatedString(it) }
-            field.errorMessage?.let { error(it) }
-        }
+        return semantics { field.label?.let { text = AnnotatedString(it) } }
     }
 
     /**
      * #{String.capitalize(article(c.name))}: a label above the app's control and an error
      * message below it. Its label follows the control's focus, which it reads itself, and
      * `invalid`, which the app gives the control too. TalkBack reads the control with the label
-     * and, while it is invalid, the error message (#{ctx.lower}FieldControl).
+     * (#{ctx.lower}FieldControl), and the error message when it appears (a live region).
      *
      * `#{m}Field(label = "Email") { #{m}TextField(state) }`
      */
     @Composable
     public fun #{m}Field(
     #{params(["modifier: Modifier = Modifier"], args, enabled_param(c, spec) ++ slots ++ ["content: @Composable () -> Unit"])}) {
-    #{focus}#{val_looks(ctx, c, spec, %{})}    val field = remember(#{Enum.join(if(label?, do: ["label"], else: []) ++ if(error?, do: ["errorMessage"], else: []) ++ if(invalid?, do: ["invalid"], else: []), ", ")}) {
-            #{m}FieldSemantics(#{if label?, do: "label", else: "null"}, #{if error?, do: error_given, else: "null"})
-        }
-        // While a control reads them, the label and the error message are its, not nodes of
-        // their own.
-        val taken = if (field.controls > 0) Modifier.clearAndSetSemantics {} else Modifier
-        Column(modifier.fillMaxWidth().#{ctx.lower}Box(looks.root.animated())) {
-    #{label_row}        CompositionLocalProvider(Local#{m}Field provides field) {
+    #{focus}#{val_looks(ctx, c, spec, %{})}    val field = remember(#{if label?, do: "label", else: ""}) { #{m}FieldSemantics(#{if label?, do: "label", else: "null"}) }
+    #{label_rows}        CompositionLocalProvider(Local#{m}Field provides field) {
                 #{control_box}
             }
     #{error_row}    }

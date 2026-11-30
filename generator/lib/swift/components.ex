@@ -65,8 +65,8 @@ defmodule Prism.Generator.Swift.Components do
   in the field's padding on its side as it grows with Dynamic Type (at least
   its width with its inset on either side); a spinner
   keeps the `ProgressView`'s label and value for VoiceOver; a field gives
-  its control its label as its accessibility label, with its error message
-  after it while it is invalid, and hides them as elements of their own; a
+  its control its label as its accessibility label and hides the label as an
+  element of its own; a
   text field's placeholder color is in its modifier's `prompt(_:)`, since a
   modifier can't reach a `TextField`'s prompt; a step indicator has tabular
   numbers; a field, a text field and a message bar take the width they are
@@ -921,21 +921,15 @@ defmodule Prism.Generator.Swift.Components do
       for p <- slots, do: %{name: Swift.ident(p), type: "Text?", default: "nil", label: true}
 
     given = Map.new(slots, &{"with#{Swift.pascal(&1)}", "#{Swift.ident(&1)} != nil"})
-    invalid? = Enum.any?(args, &(&1.name == "invalid"))
-
-    # VoiceOver reads the label and the error message with the control, so they are no
-    # stops of their own: the error message while the field is invalid (always without an
-    # invalid state).
-    hidden = %{
-      label: "true",
-      error_message: if(invalid?, do: "invalid", else: "true")
-    }
+    # VoiceOver reads the label with the control, so it is no stop of its own; the error
+    # message stays one.
+    hidden = %{label: "true"}
 
     row = fn p ->
       x = Swift.ident(p)
 
       "            if let #{x} {\n" <>
-        "                #{x}.#{ctx.lower}Look(looks.#{x}).accessibilityHidden(#{Map.get(hidden, p, "false")})\n" <>
+        "                #{x}.#{ctx.lower}Look(looks.#{x})#{if h = hidden[p], do: ".accessibilityHidden(#{h})"}\n" <>
         "            }\n"
     end
 
@@ -944,33 +938,18 @@ defmodule Prism.Generator.Swift.Components do
 
     label_arg = if :label in slots, do: "label", else: "nil"
 
-    error_arg =
-      cond do
-        :error_message not in slots -> "nil"
-        invalid? -> "invalid ? errorMessage : nil"
-        true -> "errorMessage"
-      end
-
     """
-    /// What a field gives its control for VoiceOver: the label as the control's name, and the
-    /// error message after it while the field is invalid.
+    /// What a field gives its control for VoiceOver: the label as the control's name.
     struct #{m}FieldAccessibility: ViewModifier {
         var label: Text?
-        var errorMessage: Text?
 
         func body(content: Content) -> some View {
-            switch (label, errorMessage) {
-            case let (label?, message?): content.accessibilityLabel(Text("\\(label), \\(message)"))
-            case let (label?, nil): content.accessibilityLabel(label)
-            case let (nil, message?): content.accessibilityLabel(message)
-            case (nil, nil): content
-            }
+            if let label { content.accessibilityLabel(label) } else { content }
         }
     }
 
     /// #{String.capitalize(article(c.name))}: its label and error message around a control.
-    /// VoiceOver reads the control with the label and, while the field is invalid, the error
-    /// message.
+    /// VoiceOver reads the control with the label.
     /// `#{m}Field(label: Text("Email"), errorMessage: error.map(Text.init)) { TextField(…) }`
     public struct #{m}Field<Content: View>: View {
     #{stored(args ++ slot_args)}    var content: Content
@@ -984,8 +963,7 @@ defmodule Prism.Generator.Swift.Components do
         public var body: some View {
             #{let_looks(ctx, c, spec, given, "        ")}
             VStack(alignment: .leading, spacing: 0) {
-    #{before}            content.modifier(
-                    #{m}FieldAccessibility(label: #{label_arg}, errorMessage: #{error_arg}))
+    #{before}            content.modifier(#{m}FieldAccessibility(label: #{label_arg}))
     #{after_}        }
             .#{ctx.lower}Look(looks.root)
         }

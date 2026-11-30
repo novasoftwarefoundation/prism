@@ -208,7 +208,7 @@ PrismButton(
 PrismField(
     invalid = error != null,
     label = "Email",
-    errorMessage = error,
+    errorMessage = error?.let { message -> @Composable { Text(message) } },
 ) {
     PrismTextField(email, invalid = error != null)
 }

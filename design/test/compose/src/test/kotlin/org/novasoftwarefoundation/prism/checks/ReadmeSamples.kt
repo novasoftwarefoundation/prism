@@ -38,7 +38,7 @@ internal fun RootReadme(save: () -> Unit, saving: Boolean, error: String?, email
     PrismField(
         invalid = error != null,
         label = "Email",
-        errorMessage = error,
+        errorMessage = error?.let { message -> @Composable { Text(message) } },
     ) {
         PrismTextField(email, invalid = error != null)
     }
@@ -87,7 +87,7 @@ internal fun LibraryReadme(
     PrismField(
         invalid = error != null,
         label = "Email",
-        errorMessage = error,
+        errorMessage = error?.let { message -> @Composable { Text(message) } },
     ) {
         PrismTextField(email, invalid = error != null, placeholder = { Text("name@example.org") })
     }

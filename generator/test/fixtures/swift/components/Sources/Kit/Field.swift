@@ -38,25 +38,17 @@ public struct KitFieldLooks: Sendable, Hashable {
     }
 }
 
-/// What a field gives its control for VoiceOver: the label as the control's name, and the
-/// error message after it while the field is invalid.
+/// What a field gives its control for VoiceOver: the label as the control's name.
 struct KitFieldAccessibility: ViewModifier {
     var label: Text?
-    var errorMessage: Text?
 
     func body(content: Content) -> some View {
-        switch (label, errorMessage) {
-        case let (label?, message?): content.accessibilityLabel(Text("\(label), \(message)"))
-        case let (label?, nil): content.accessibilityLabel(label)
-        case let (nil, message?): content.accessibilityLabel(message)
-        case (nil, nil): content
-        }
+        if let label { content.accessibilityLabel(label) } else { content }
     }
 }
 
 /// A field: its label and error message around a control.
-/// VoiceOver reads the control with the label and, while the field is invalid, the error
-/// message.
+/// VoiceOver reads the control with the label.
 /// `KitField(label: Text("Email"), errorMessage: error.map(Text.init)) { TextField(…) }`
 public struct KitField<Content: View>: View {
     public var variant: KitFieldVariant?
@@ -88,10 +80,9 @@ public struct KitField<Content: View>: View {
             if let label {
                 label.kitLook(looks.label).accessibilityHidden(true)
             }
-            content.modifier(
-                KitFieldAccessibility(label: label, errorMessage: invalid ? errorMessage : nil))
+            content.modifier(KitFieldAccessibility(label: label))
             if let errorMessage {
-                errorMessage.kitLook(looks.errorMessage).accessibilityHidden(invalid)
+                errorMessage.kitLook(looks.errorMessage)
             }
         }
         .kitLook(looks.root)

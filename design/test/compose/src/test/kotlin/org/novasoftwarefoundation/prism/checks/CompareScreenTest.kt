@@ -116,7 +116,7 @@ class CompareScreenTest(private val scale: Int) {
         PrismField(
             invalid = true,
             label = "Name",
-            errorMessage = "Enter your name",
+            errorMessage = { Text("Enter your name") },
         ) {
             PrismTextField(rememberTextFieldState(""), invalid = true)
         }

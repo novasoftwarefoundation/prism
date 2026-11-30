@@ -4,11 +4,10 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// A field gives VoiceOver its label and, while it is invalid, its error message on its control
-/// (`accessibilityLabel`), so they are no stops of their own then; a message on a valid field
-/// stays one (Flux 10557890343).
+/// A field gives VoiceOver its label on its control (`accessibilityLabel`), so the label is no
+/// stop of its own; the error message stays one (Flux 10557890343).
 ///
-/// This checks the stops the field leaves out. The control's own name can't be read in the
+/// This checks the stops around the control. The control's own name can't be read in the
 /// test's process: UIKit's text field exposes its accessibility only with UIKit's
 /// accessibility bundle loaded, as VoiceOver or a UI test loads it. That part is checked with
 /// VoiceOver.
@@ -39,22 +38,14 @@ struct FieldAccessibilityTests {
         #expect(stops.isEmpty, "VoiceOver stops at \(stops)")
     }
 
-    @Test @MainActor func anInvalidFieldsMessageIsNoStopOfItsOwn() async throws {
+    @Test @MainActor func theErrorMessageStaysAStop() async throws {
         let stops = try await stops(
             of: PrismField(
                 invalid: true, label: Text("Email"), errorMessage: Text("Enter a valid email address")
             ) {
                 TextField("", text: .constant("someone@")).prismTextField(invalid: true)
             })
-        #expect(stops.isEmpty, "VoiceOver stops at \(stops)")
-    }
-
-    @Test @MainActor func aValidFieldsMessageStaysAStop() async throws {
-        let stops = try await stops(
-            of: PrismField(label: Text("Email"), errorMessage: Text("We send a code to it")) {
-                TextField("", text: .constant("")).prismTextField()
-            })
-        #expect(stops == ["We send a code to it"], "VoiceOver stops at \(stops)")
+        #expect(stops == ["Enter a valid email address"], "VoiceOver stops at \(stops)")
     }
 }
 #endif

@@ -19,8 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -75,15 +76,12 @@ public class KitFieldLooks(
 }
 
 /**
- * What a field gives its control for TalkBack: its label, and its error message
- * while it is invalid. The design's text field, text area and select take them on their own
- * node with [kitFieldControl]; a control of the app's own takes them the same way.
+ * What a field gives its control for TalkBack: its label. The design's text
+ * field, text area and select take it on their own node with [kitFieldControl]; a
+ * control of the app's own takes it the same way.
  */
 @Stable
-public class KitFieldSemantics internal constructor(
-    public val label: String?,
-    public val errorMessage: String?,
-) {
+public class KitFieldSemantics internal constructor(public val label: String?) {
     internal var controls: Int by mutableIntStateOf(0)
 }
 
@@ -93,8 +91,8 @@ public val LocalKitField: ProvidableCompositionLocal<KitFieldSemantics?> =
 
 /**
  * The control of the field around it, if there is one: TalkBack reads the control with the
- * field's label, and with its error message while the field is invalid, as Material's text
- * field reads its own; the field then leaves them out as nodes of their own.
+ * field's label, as Material's text field reads its own, and the field leaves the label out
+ * as a node of its own.
  */
 @Composable
 public fun Modifier.kitFieldControl(): Modifier {
@@ -103,17 +101,14 @@ public fun Modifier.kitFieldControl(): Modifier {
         field.controls++
         onDispose { field.controls-- }
     }
-    return semantics {
-        field.label?.let { text = AnnotatedString(it) }
-        field.errorMessage?.let { error(it) }
-    }
+    return semantics { field.label?.let { text = AnnotatedString(it) } }
 }
 
 /**
  * A field: a label above the app's control and an error
  * message below it. Its label follows the control's focus, which it reads itself, and
  * `invalid`, which the app gives the control too. TalkBack reads the control with the label
- * and, while it is invalid, the error message (kitFieldControl).
+ * (kitFieldControl), and the error message when it appears (a live region).
  *
  * `KitField(label = "Email") { KitTextField(state) }`
  */
@@ -123,16 +118,13 @@ public fun KitField(
     variant: KitFieldVariant? = null,
     invalid: Boolean = false,
     label: String? = null,
-    errorMessage: String? = null,
+    errorMessage: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     val looks = KitFieldLooks(variant = variant, focused = focused, invalid = invalid)
-    val field = remember(label, errorMessage, invalid) {
-        KitFieldSemantics(label, errorMessage?.takeIf { invalid })
-    }
-    // While a control reads them, the label and the error message are its, not nodes of
-    // their own.
+    val field = remember(label) { KitFieldSemantics(label) }
+    // While a control reads it, the label is the control's, not a node of its own.
     val taken = if (field.controls > 0) Modifier.clearAndSetSemantics {} else Modifier
     Column(modifier.fillMaxWidth().kitBox(looks.root.animated())) {
         if (label != null) KitLookBox(looks.label.animated(), taken) { Text(text = label) }
@@ -140,8 +132,8 @@ public fun KitField(
             Box(Modifier.onFocusChanged { focused = it.hasFocus }) { content() }
         }
         if (errorMessage != null) {
-            val message = if (invalid) taken else Modifier
-            KitLookBox(looks.errorMessage.animated(), message) { Text(text = errorMessage) }
+            val announced = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+            KitLookBox(looks.errorMessage.animated(), announced) { errorMessage() }
         }
     }
 }
