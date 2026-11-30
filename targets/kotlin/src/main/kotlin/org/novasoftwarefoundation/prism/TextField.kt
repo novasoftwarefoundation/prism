@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -149,7 +150,9 @@ public fun PrismTextField(
                             Modifier.fillMaxHeight().prismBox(looks.prefix),
                             contentAlignment = Alignment.Center,
                         ) {
-                            PrismText(looks.prefix) { prefix() }
+                            PrismText(looks.prefix) {
+                                CompositionLocalProvider(LocalPrismField provides null) { prefix() }
+                            }
                         }
                     }
                     Box(

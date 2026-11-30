@@ -784,9 +784,15 @@ defmodule Prism.Generator.Swift.Components do
     m = ctx.m
     pascal = Swift.pascal(k)
     # Inside a field, the input takes the field's label (not a prefix beside it).
-    control = field_control(ctx, design, "\n                            ")
-    control_plain = field_control(ctx, design, "\n                        ")
-    control_area = field_control(ctx, design, "\n                ")
+    control = field_control(ctx, design, "\n                    ")
+    control_plain = field_control(ctx, design, "\n                ")
+    control_area = field_control(ctx, design, "\n            ")
+    # A prefix (a select as a currency picker) is no control of the field around it.
+    prefix_free =
+      if Enum.any?(design.components, &(&1.name == :field)),
+        do: "\n                    .environment(\\.#{ctx.lower}FieldLabel, nil)",
+        else: ""
+
     type = "#{m}#{pascal}Modifier"
     args = own(c, spec, [])
     on = if k == :text_field, do: "TextField", else: "TextEditor"
@@ -828,7 +834,7 @@ defmodule Prism.Generator.Swift.Components do
                     HStack(spacing: 0) {
                         // Its own width, so a picker's label stays on one line at any
                         // text size; the text takes the rest.
-                        prefix
+                        prefix#{prefix_free}
                             .fixedSize(horizontal: true, vertical: false)
                             .frame(maxHeight: .infinity)
                             .#{ctx.lower}Box(looks.prefix)

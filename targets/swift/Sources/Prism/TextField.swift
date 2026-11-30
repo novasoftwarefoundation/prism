@@ -78,11 +78,12 @@ public struct PrismTextFieldModifier: ViewModifier {
                 // Its own width, so a picker's label stays on one line at any
                 // text size; the text takes the rest.
                 prefix
+                    .environment(\.prismFieldLabel, nil)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(maxHeight: .infinity)
                     .prismBox(looks.prefix)
                 content
-                            .prismFieldControl()
+                    .prismFieldControl()
                     .textFieldStyle(.plain)
                     .padding(looks.root.padding.edgeInsets())
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,7 +95,7 @@ public struct PrismTextFieldModifier: ViewModifier {
             .geometryGroup()
         } else {
             content
-                        .prismFieldControl()
+                .prismFieldControl()
                 .textFieldStyle(.plain)
                 .prismText(looks.root)
                 .frame(maxWidth: .infinity, alignment: .leading)

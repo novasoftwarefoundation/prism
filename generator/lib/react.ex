@@ -815,8 +815,17 @@ defmodule Prism.Generator.React do
          natives(spec, nil) ++
          control_aria(spec) ++ ["{...rest}", "className=#{js_str(control.class)}"], []}
 
-    # The part is there in this branch.
-    parts = for p <- parts, node <- child(p, spec), do: with({:cond, _, el} <- node, do: el)
+    # The part is there in this branch. A prefix (a select as a currency picker) is no
+    # control of the field around the text field.
+    parts =
+      for p <- parts, node <- child(p, spec) do
+        el = with({:cond, _, el} <- node, do: el)
+
+        if spec.aria == :control,
+          do: {:el, "FieldContext.Provider", ["value={null}"], [el]},
+          else: el
+      end
+
     {:el, spec.wrap.element, [class_attr(classes)], parts ++ [input]}
   end
 

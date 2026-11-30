@@ -74,7 +74,7 @@ public struct KitTextAreaModifier: ViewModifier {
         let looks = KitTextAreaLooks(
             variant, editor: editor, focused: focused, disabled: !isEnabled, invalid: invalid)
         content
-                .kitFieldControl()
+            .kitFieldControl()
             .scrollContentBackground(.hidden)
             .frame(minHeight: line(looks.root))
             .kitText(looks.root)

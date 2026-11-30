@@ -803,6 +803,17 @@ defmodule Prism.Generator.Kotlin.Components do
   defp kind(ctx, design, %{name: k} = c, spec) when k in [:text_field, :text_area] do
     m = ctx.m
     control = field_control(ctx, design)
+
+    # A prefix (a select as a currency picker) is no control of the field around it.
+    prefix_call =
+      if control == "",
+        do: " prefix() ",
+        else:
+          "\n" <>
+            String.duplicate(" ", 32) <>
+            "CompositionLocalProvider(Local#{m}Field provides null) { prefix() }\n" <>
+            String.duplicate(" ", 28)
+
     pascal = Kotlin.pascal(k)
     prefix? = part?(c, :prefix)
     args = own(c, spec, [])
@@ -833,7 +844,7 @@ defmodule Prism.Generator.Kotlin.Components do
                                     Modifier.fillMaxHeight().#{ctx.lower}Box(looks.prefix),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    #{m}Text(looks.prefix) { prefix() }
+                                    #{m}Text(looks.prefix) {#{prefix_call}}
                                 }
                             }
         """,

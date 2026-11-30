@@ -65,6 +65,16 @@ struct FieldAccessibilityTests {
         #expect(stops == ["€"], "VoiceOver stops at \(stops)")
     }
 
+    @Test @MainActor func aSelectAsAPrefixIsNoControlOfTheField() async throws {
+        let stops = try await stops(
+            of: PrismField(label: Text("Amount")) {
+                TextField("", text: .constant("100")).prismTextField {
+                    PrismSelect { Button("USD") {} } label: { Text("EUR") }
+                }
+            })
+        #expect(stops == ["EUR"], "VoiceOver stops at \(stops)")
+    }
+
     @Test @MainActor func aControlOfTheAppsOwnKeepsTheLabelAsAStop() async throws {
         let stops = try await stops(
             of: PrismField(label: Text("Email")) { Text("Not a control") })

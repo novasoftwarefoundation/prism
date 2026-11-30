@@ -86,6 +86,25 @@ class FieldSemanticsTest {
     }
 
     @Test
+    fun aSelectAsAPrefixIsNoControlOfTheField() {
+        compose.setContent {
+            PrismField(label = "Amount") {
+                PrismTextField(
+                    rememberTextFieldState("100"),
+                    prefix = {
+                        PrismSelect(expanded = false, onExpandedChange = {}, label = { Text("EUR") }) {}
+                    },
+                )
+            }
+        }
+        compose.onNode(hasSetTextAction()).assert(hasText("Amount"))
+        // The prefix is inside the text field's node; on its own node the select has no label.
+        compose.onNode(hasClickAction() and !hasSetTextAction(), useUnmergedTree = true)
+            .assert(!hasText("Amount"))
+        compose.onAllNodesWithText("Amount").assertCountEquals(1)
+    }
+
+    @Test
     fun aControlOfTheAppsOwnKeepsTheLabelAsANode() {
         compose.setContent {
             PrismField(label = "Email") { Text("Not a control") }

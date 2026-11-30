@@ -85,6 +85,19 @@ test("a select's own aria props go on its field, and win over the field's", () =
   assert.match(markup, /<div id="language" class="prism-select">/);
 });
 
+test("a select as a text field's prefix is no control of the field", () => {
+  const markup = renderToStaticMarkup(
+    h(
+      Prism.Field,
+      { label: "Amount" },
+      h(Prism.TextField, { prefix: h(Prism.Select, null, "EUR"), defaultValue: "100" }),
+    ),
+  );
+
+  assert.equal(attrs(markup, "input")["aria-labelledby"], attrs(markup, "label").id);
+  assert.equal(attrs(markup, "button")["aria-labelledby"], undefined);
+});
+
 test("outside a field, an invalid text field is only marked invalid", () => {
   const input = attrs(renderToStaticMarkup(h(Prism.TextField, { invalid: true })), "input");
 
