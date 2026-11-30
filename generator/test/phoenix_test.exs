@@ -216,7 +216,7 @@ defmodule Prism.Generator.PhoenixTest do
       assigns = %{}
 
       assert html(~H"<Kit.text_field invalid />") ==
-               norm(~s(<input class="kit-text-field kit-text-field--invalid"/>))
+               norm(~s(<input aria-invalid="true" class="kit-text-field kit-text-field--invalid"/>))
 
       assert html(~H"<Kit.button loading>Save</Kit.button>") ==
                norm(
@@ -269,7 +269,7 @@ defmodule Prism.Generator.PhoenixTest do
 
       assert html(~H"<Kit.select variant={:inverse} disabled invalid>Pick</Kit.select>") ==
                norm(
-                 ~s(<div class="kit-select kit-select--inverse"><button type="button" disabled class="kit-select__field kit-select__field--invalid">Pick</button></div>)
+                 ~s(<div class="kit-select kit-select--inverse"><button type="button" aria-invalid="true" disabled class="kit-select__field kit-select__field--invalid">Pick</button></div>)
                )
     end
 
@@ -282,7 +282,7 @@ defmodule Prism.Generator.PhoenixTest do
                norm(
                  ~s(<div class="kit-text-field kit-text-field--inverse kit-text-field--invalid kit-text-field--with-prefix w-1/2">) <>
                    ~s(<span class="kit-text-field__prefix x">€</span>) <>
-                   ~s(<input disabled name="amount" class="kit-text-field__input"/></div>)
+                   ~s(<input aria-invalid="true" disabled name="amount" class="kit-text-field__input"/></div>)
                )
 
       # Without one, it is the input.

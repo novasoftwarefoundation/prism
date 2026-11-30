@@ -53,6 +53,12 @@ defmodule Prism.Generator.React do
     is `loading`, when it has a loading state, and always otherwise; a list
     part's items (a select's options) are an array prop (`options`) of the
     items' attributes, each with a boolean per item state.
+  - **A field** links its label and error message to the form control inside
+    it, for screen readers: it gives them ids (`useId`) and puts them in
+    `FieldContext`; a text field, a text area and a select's field take
+    `aria-labelledby` (the select's after the label its own text, the choice)
+    and `aria-describedby` from it with `useFieldControl`, and
+    `aria-invalid` while they are invalid, before the app's own attributes.
   - A button's element is `as`, one of `Prism.Generator.Web.Elements.as/0`,
     and its other props are that element's.
   - `className` appends the app's classes to the component's own. The other
@@ -66,7 +72,12 @@ defmodule Prism.Generator.React do
   @width 100
 
   # Names every component's props or code use.
-  @reserved ~w(className children as ref key rest element Element classNames present forwardRef)
+  @reserved ~w(className children as ref key rest element Element classNames present forwardRef
+               fieldControl id labelId errorMessageId selfId useId FieldContext useFieldControl)
+
+  # A field links its label and error message to the form control inside it (`FieldContext`):
+  # these controls take them, the select on its field, a button whose text is the choice.
+  @field_controls [:text_field, :text_area, :select]
 
   @keywords ~w(await break case catch class const continue debugger default delete do else enum
                export extends false finally for function if implements import in instanceof
@@ -97,6 +108,8 @@ defmodule Prism.Generator.React do
     if specs == [], do: raise(ArgumentError, "the design has no components")
     Enum.each(specs, &check!/1)
 
+    field? = Enum.any?(specs, &linking_field?/1)
+    specs = Enum.map(specs, &Map.put(&1, :aria, aria(&1, field?)))
     components = for spec <- specs, do: {"src/#{pascal(spec.name)}.tsx", component(spec)}
 
     metadata = Prism.Generator.InputMetadata.react_files(design)
@@ -105,7 +118,7 @@ defmodule Prism.Generator.React do
     for {path, body} <-
           components ++
             metadata ++
-            [{"src/helpers.ts", helpers()}, {"src/index.ts", index(specs) <> exports}],
+            [{"src/helpers.ts", helpers(field?)}, {"src/index.ts", index(specs, field?) <> exports}],
         do: {path, body, design.file}
   end
 
@@ -325,9 +338,13 @@ defmodule Prism.Generator.React do
           body =~ ~r/\b#{type}\b/,
           do: "type #{type}"
 
-    helpers = for helper <- ~w(classNames present), body =~ "#{helper}(", do: helper
+    hooks = for hook <- ~w(useId), body =~ "#{hook}(", do: hook
 
-    import_line(["forwardRef" | types], "react") <>
+    helpers =
+      for(helper <- ~w(classNames present useFieldControl), body =~ "#{helper}(", do: helper) ++
+        if(body =~ "FieldContext.Provider", do: ["FieldContext"], else: [])
+
+    import_line(["forwardRef" | hooks] ++ types, "react") <>
       import_line(helpers, "./helpers.js") <> body
   end
 
@@ -605,6 +622,7 @@ defmodule Prism.Generator.React do
       guard,
       axes,
       positions,
+      aria_prelude(spec),
       Enum.map(spec.values, &value_consts/1),
       wrapped,
       "  return (\n",
@@ -785,7 +803,9 @@ defmodule Prism.Generator.React do
 
     input =
       {:el, control.element,
-       ["ref={ref}"] ++ natives(spec, nil) ++ ["{...rest}", "className=#{js_str(control.class)}"],
+       ["ref={ref}"] ++
+         natives(spec, nil) ++
+         control_aria(spec) ++ ["{...rest}", "className=#{js_str(control.class)}"],
        []}
 
     # The part is there in this branch.
@@ -853,7 +873,7 @@ defmodule Prism.Generator.React do
         fixed_attrs(spec.attrs) ++
         natives(spec, nil) ++
         Enum.map(spec.values, &"{...#{attributes_const(&1)}}") ++
-        if(on_root, do: [rest], else: []) ++ [class_attr(classes)]
+        if(on_root, do: control_aria(spec) ++ [rest], else: []) ++ [class_attr(classes)]
 
     # What a value draws, after the other children, while the app gives it.
     drawn =
@@ -897,13 +917,24 @@ defmodule Prism.Generator.React do
     end
   end
 
+  defp child(%{as: :inner_block}, %{aria: :field}),
+    do: [{:el, "FieldContext.Provider", ["value={fieldControl}"], [{:expr, "{children}"}]}]
+
   defp child(%{as: :inner_block}, _spec), do: [{:expr, "{children}"}]
   defp child(%{as: :value}, _spec), do: []
 
   defp child(%{as: :content} = p, spec) do
+    # The select's field is named by the field's label and its own text, the choice: it
+    # needs its id only inside a field.
+    aria =
+      if spec.aria == :select and p.name == :field,
+        do: [~s|id={fieldControl["aria-labelledby"] && selfId}|, "{...fieldControl}"],
+        else: []
+
     attrs =
       fixed_attrs(p.attrs) ++
-        natives(spec, p.name) ++ [class_attr([js_str(p.class) | part_classes(spec, p.name)])]
+        natives(spec, p.name) ++
+        aria ++ [class_attr([js_str(p.class) | part_classes(spec, p.name)])]
 
     [{:cond, "present(children)", {:el, p.element, attrs, [{:expr, "{children}"}]}}]
   end
@@ -912,11 +943,23 @@ defmodule Prism.Generator.React do
     prop = camel(p.name)
     props = prop <> "Props"
 
+    id =
+      case {spec.aria, p.name} do
+        {:field, :label} -> ["id={labelId}"]
+        {:field, :error_message} -> ["id={errorMessageId}"]
+        _ -> []
+      end
+
     attrs =
       fixed_attrs(p.attrs) ++
         [
-          "{...#{props}}",
-          class_attr([js_str(p.class) | part_classes(spec, p.name)] ++ ["#{props}?.className"])
+          "{...#{props}}"
+          | id ++
+              [
+                class_attr(
+                  [js_str(p.class) | part_classes(spec, p.name)] ++ ["#{props}?.className"]
+                )
+              ]
         ]
 
     test =
@@ -1087,6 +1130,17 @@ defmodule Prism.Generator.React do
 
   # ------------------------------------------------------------ the other files
 
+  defp helpers(field?) do
+    if field?,
+      do:
+        String.replace(
+          helpers(),
+          ~s(import type { ReactNode } from "react";),
+          ~s(import { createContext, useContext, type ReactNode } from "react";)
+        ) <> field_helpers(),
+      else: helpers()
+  end
+
   defp helpers do
     """
     import type { ReactNode } from "react";
@@ -1106,9 +1160,97 @@ defmodule Prism.Generator.React do
     """
   end
 
-  defp index(specs) do
-    Enum.map_join(specs, "", &~s(export * from "./#{pascal(&1.name)}.js";\n))
+  defp index(specs, field?) do
+    Enum.map_join(specs, "", &~s(export * from "./#{pascal(&1.name)}.js";\n)) <>
+      if(field?,
+        do:
+          ~s(export { FieldContext, useFieldControl, type FieldControl } from "./helpers.js";\n),
+        else: ""
+      )
   end
+
+  # The field's helpers: what a field gives the form control inside it, and the
+  # control's attributes from it.
+  defp field_helpers do
+    """
+
+    /**
+     * What a field gives the form control inside it: the id of its label, and of its error
+     * message, while it has them; and whether it is invalid.
+     */
+    export interface FieldControl {
+      labelId?: string;
+      errorMessageId?: string;
+      invalid: boolean;
+    }
+
+    /** The field around a form control, or `null` outside one. */
+    export const FieldContext = createContext<FieldControl | null>(null);
+
+    /**
+     * A form control's ARIA attributes: `aria-invalid` while it is invalid, and inside a field
+     * its name from the field's label (`aria-labelledby`, before `self`, the id of a control
+     * whose own text is part of its name) and its description from the field's error message
+     * (`aria-describedby`). The app's own attributes go after them.
+     */
+    export function useFieldControl(invalid: boolean | undefined, self?: string) {
+      const field = useContext(FieldContext);
+      const label = field?.labelId;
+      return {
+        "aria-invalid": invalid || field?.invalid || undefined,
+        "aria-labelledby": label ? (self ? `${label} ${self}` : label) : undefined,
+        "aria-describedby": field?.errorMessageId,
+      };
+    }
+    """
+  end
+
+  # A field links its label and error message while it has both as parts.
+  defp linking_field?(%{name: :field, children: children}) do
+    slots = for %{as: :slot, name: name} <- children, do: name
+    :label in slots and :error_message in slots
+  end
+
+  defp linking_field?(_spec), do: false
+
+  defp aria(%{name: :field} = spec, true), do: if(linking_field?(spec), do: :field)
+  defp aria(%{name: :select}, true), do: :select
+  defp aria(%{name: name}, true) when name in @field_controls, do: :control
+  defp aria(_spec, _field?), do: nil
+
+  defp has_state?(spec, name), do: Enum.any?(spec.states, &(&1.name == name))
+
+  defp aria_prelude(%{aria: :field} = spec) do
+    invalid = if has_state?(spec, :invalid), do: "invalid ?? false", else: "false"
+
+    """
+      const id = useId();
+      const labelId = labelProps?.id ?? `${id}-label`;
+      const errorMessageId = errorMessageProps?.id ?? `${id}-error-message`;
+      const fieldControl = {
+        labelId: present(label) ? labelId : undefined,
+        errorMessageId: present(errorMessage) ? errorMessageId : undefined,
+        invalid: #{invalid},
+      };
+    """
+  end
+
+  defp aria_prelude(%{aria: :select} = spec) do
+    """
+      const selfId = useId();
+      const fieldControl = useFieldControl(#{invalid_arg(spec)}, selfId);
+    """
+  end
+
+  defp aria_prelude(%{aria: :control} = spec),
+    do: "  const fieldControl = useFieldControl(#{invalid_arg(spec)});\n"
+
+  defp aria_prelude(_spec), do: ""
+
+  defp invalid_arg(spec), do: if(has_state?(spec, :invalid), do: "invalid", else: "undefined")
+
+  defp control_aria(%{aria: :control}), do: ["{...fieldControl}"]
+  defp control_aria(_spec), do: []
 
   # ------------------------------------------------------------ names
 

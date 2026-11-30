@@ -46,7 +46,7 @@ describe("every component", () => {
     );
     assert.equal(
       html(h(Kit.Field, { label: "Name" }, "CONTROL")),
-      norm('<div class="kit-field"><label class="kit-field__label">Name</label>CONTROL</div>'),
+      norm('<div class="kit-field"><label class="kit-field__label" id="_R_0_-label">Name</label>CONTROL</div>'),
     );
     assert.equal(
       html(h(Kit.RadioGroup, null, "RADIOS")),
@@ -81,7 +81,8 @@ describe("every component", () => {
   });
 
   test("is an export of the package, one per design component", () => {
-    const components = Object.keys(Kit).filter((name) => /^[A-Z]/.test(name));
+    // FieldContext is the field's context, which its controls read: no component.
+    const components = Object.keys(Kit).filter((name) => /^[A-Z]/.test(name) && name !== "FieldContext");
     assert.deepEqual(components.sort(), [
       "Button",
       "Checkbox",
@@ -161,7 +162,7 @@ describe("states", () => {
   test("a state the CSS writes as a class adds it, on the component or its part", () => {
     assert.equal(
       html(h(Kit.TextField, { invalid: true })),
-      norm('<input class="kit-text-field kit-text-field--invalid"/>'),
+      norm('<input aria-invalid="true" class="kit-text-field kit-text-field--invalid"/>'),
     );
     assert.equal(
       html(h(Kit.Button, { loading: true }, "Save")),
@@ -218,7 +219,7 @@ describe("states", () => {
       norm(
         '<div class="kit-text-field kit-text-field--inverse kit-text-field--invalid kit-text-field--with-prefix w-1/2">' +
           '<span class="kit-text-field__prefix x">€</span>' +
-          '<input disabled="" name="amount" class="kit-text-field__input"/></div>',
+          '<input aria-invalid="true" disabled="" name="amount" class="kit-text-field__input"/></div>',
       ),
     );
     // Without one, it is the input.
@@ -249,7 +250,7 @@ describe("states", () => {
     assert.equal(
       html(h(Kit.Select, { variant: "inverse", disabled: true, invalid: true }, "Pick")),
       norm(
-        '<div class="kit-select kit-select--inverse"><button type="button" disabled="" ' +
+        '<div class="kit-select kit-select--inverse"><button aria-invalid="true" type="button" disabled="" ' +
           'class="kit-select__field kit-select__field--invalid">Pick</button></div>',
       ),
     );
@@ -411,8 +412,8 @@ describe("parts", () => {
         ),
       ),
       norm(
-        '<div class="kit-field"><label for="name" class="kit-field__label">Name</label>CONTROL' +
-          '<p class="kit-field__error-message">Required</p></div>',
+        '<div class="kit-field"><label for="name" id="_R_0_-label" class="kit-field__label">Name</label>CONTROL' +
+          '<p id="_R_0_-error-message" class="kit-field__error-message">Required</p></div>',
       ),
     );
   });
