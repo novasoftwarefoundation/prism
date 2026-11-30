@@ -72,6 +72,19 @@ test("a select's field is labelled by the field's label, then its own choice", (
   assert.equal(button["aria-labelledby"], `${attrs(markup, "label").id} ${button.id}`);
 });
 
+test("a select's own aria props go on its field, and win over the field's", () => {
+  const markup = renderToStaticMarkup(
+    h(
+      Prism.Field,
+      { label: "Language" },
+      h(Prism.Select, { id: "language", "aria-describedby": "hint" }, "Nederlands"),
+    ),
+  );
+
+  assert.equal(attrs(markup, "button")["aria-describedby"], "hint");
+  assert.match(markup, /<div id="language" class="prism-select">/);
+});
+
 test("outside a field, an invalid text field is only marked invalid", () => {
   const input = attrs(renderToStaticMarkup(h(Prism.TextField, { invalid: true })), "input");
 

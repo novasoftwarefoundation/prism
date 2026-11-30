@@ -38,17 +38,50 @@ public struct KitFieldLooks: Sendable, Hashable {
     }
 }
 
-/// What a field gives its control for VoiceOver: the label as the control's name.
-struct KitFieldAccessibility: ViewModifier {
-    var label: Text?
+extension EnvironmentValues {
+    /// The label of the field around a control, which the control takes (`kitFieldControl()`).
+    @Entry var kitFieldLabel: Text? = nil
+}
+
+/// Whether a control in a field took the field's label.
+struct KitFieldTakenKey: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
+/// A control in a field: VoiceOver reads it with the field's label before its own, and the
+/// field then hides its label as an element of its own.
+struct KitFieldControl: ViewModifier {
+    @Environment(\.kitFieldLabel) private var label
 
     func body(content: Content) -> some View {
-        if let label { content.accessibilityLabel(label) } else { content }
+        if let label {
+            content
+                .accessibilityLabel { own in
+                    label
+                    own
+                }
+                .preference(key: KitFieldTakenKey.self, value: true)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// The control of the field around it, if there is one: VoiceOver reads it with the
+    /// field's label before its own. The design's text field, text area and select take it
+    /// themselves; a control of the app's own takes it with this.
+    public func kitFieldControl() -> some View {
+        modifier(KitFieldControl())
     }
 }
 
 /// A field: its label and error message around a control.
-/// VoiceOver reads the control with the label.
+/// VoiceOver reads the control with the label (`kitFieldControl()`).
 /// `KitField(label: Text("Email"), errorMessage: error.map(Text.init)) { TextField(…) }`
 public struct KitField<Content: View>: View {
     public var variant: KitFieldVariant?
@@ -57,6 +90,7 @@ public struct KitField<Content: View>: View {
     public var label: Text?
     public var errorMessage: Text?
     var content: Content
+    @State private var taken = false
 
     public init(
         _ variant: KitFieldVariant? = nil,
@@ -78,13 +112,15 @@ public struct KitField<Content: View>: View {
         let looks = KitFieldLooks(variant, focused: focused, invalid: invalid)
         VStack(alignment: .leading, spacing: 0) {
             if let label {
-                label.kitLook(looks.label).accessibilityHidden(true)
+                label.kitLook(looks.label).accessibilityHidden(taken)
             }
-            content.modifier(KitFieldAccessibility(label: label))
+            content
+                .environment(\.kitFieldLabel, label)
             if let errorMessage {
                 errorMessage.kitLook(looks.errorMessage)
             }
         }
         .kitLook(looks.root)
+        .onPreferenceChange(KitFieldTakenKey.self) { taken = $0 }
     }
 }

@@ -64,9 +64,11 @@ defmodule Prism.Generator.Swift.Components do
   its icon takes the text color around it, not the menu's tint, and has room
   in the field's padding on its side as it grows with Dynamic Type (at least
   its width with its inset on either side); a spinner
-  keeps the `ProgressView`'s label and value for VoiceOver; a field gives
-  its control its label as its accessibility label and hides the label as an
-  element of its own; a
+  keeps the `ProgressView`'s label and value for VoiceOver; a field passes
+  its label to the text field, text area or select inside it
+  (`.mFieldControl()`, which an app's own control can take too), whose input
+  VoiceOver reads with the label before its own, and hides the label as an
+  element of its own while a control takes it; a
   text field's placeholder color is in its modifier's `prompt(_:)`, since a
   modifier can't reach a `TextField`'s prompt; a step indicator has tabular
   numbers; a field, a text field and a message bar take the width they are
@@ -778,9 +780,13 @@ defmodule Prism.Generator.Swift.Components do
     """
   end
 
-  defp kind(ctx, _design, %{name: k} = c, spec) when k in [:text_field, :text_area] do
+  defp kind(ctx, design, %{name: k} = c, spec) when k in [:text_field, :text_area] do
     m = ctx.m
     pascal = Swift.pascal(k)
+    # Inside a field, the input takes the field's label (not a prefix beside it).
+    control = field_control(ctx, design, "\n                            ")
+    control_plain = field_control(ctx, design, "\n                        ")
+    control_area = field_control(ctx, design, "\n                ")
     type = "#{m}#{pascal}Modifier"
     args = own(c, spec, [])
     on = if k == :text_field, do: "TextField", else: "TextEditor"
@@ -826,7 +832,7 @@ defmodule Prism.Generator.Swift.Components do
                             .fixedSize(horizontal: true, vertical: false)
                             .frame(maxHeight: .infinity)
                             .#{ctx.lower}Box(looks.prefix)
-                        content
+                        content#{control}
                             .textFieldStyle(.plain)
                             .padding(looks.root.padding.edgeInsets())
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -837,7 +843,7 @@ defmodule Prism.Generator.Swift.Components do
                     // Its look animates; a move in the same update doesn't.
                     .geometryGroup()
                 } else {
-                    content
+                    content#{control_plain}
                         .textFieldStyle(.plain)
                         .#{ctx.lower}Text(looks.root)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -849,7 +855,7 @@ defmodule Prism.Generator.Swift.Components do
         """
       else
         """
-                content#{hidden}
+                content#{control_area}#{hidden}
                     .#{ctx.lower}Text(looks.root)#{line}
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .#{ctx.lower}Box(looks.root)
@@ -921,9 +927,10 @@ defmodule Prism.Generator.Swift.Components do
       for p <- slots, do: %{name: Swift.ident(p), type: "Text?", default: "nil", label: true}
 
     given = Map.new(slots, &{"with#{Swift.pascal(&1)}", "#{Swift.ident(&1)} != nil"})
-    # VoiceOver reads the label with the control, so it is no stop of its own; the error
-    # message stays one.
-    hidden = %{label: "true"}
+    label? = :label in slots
+    # While a control takes it, VoiceOver reads the label with the control, so it is no stop
+    # of its own; the error message stays one.
+    hidden = %{label: "taken"}
 
     row = fn p ->
       x = Swift.ident(p)
@@ -936,24 +943,63 @@ defmodule Prism.Generator.Swift.Components do
     before = Enum.map_join(Enum.filter(parts, &(&1 == :label)), "", row)
     after_ = Enum.map_join(Enum.reject(parts, &(&1 == :label)), "", row)
 
-    label_arg = if :label in slots, do: "label", else: "nil"
+    {state, given_label, taken} =
+      if label?,
+        do:
+          {"    @State private var taken = false\n",
+           "\n                .environment(\\.#{ctx.lower}FieldLabel, label)",
+           "\n        .onPreferenceChange(#{m}FieldTakenKey.self) { taken = $0 }"},
+        else: {"", "", ""}
 
     """
-    /// What a field gives its control for VoiceOver: the label as the control's name.
-    struct #{m}FieldAccessibility: ViewModifier {
-        var label: Text?
+    extension EnvironmentValues {
+        /// The label of the field around a control, which the control takes (`#{ctx.lower}FieldControl()`).
+        @Entry var #{ctx.lower}FieldLabel: Text? = nil
+    }
+
+    /// Whether a control in a field took the field's label.
+    struct #{m}FieldTakenKey: PreferenceKey {
+        static let defaultValue = false
+
+        static func reduce(value: inout Bool, nextValue: () -> Bool) {
+            value = value || nextValue()
+        }
+    }
+
+    /// A control in a field: VoiceOver reads it with the field's label before its own, and the
+    /// field then hides its label as an element of its own.
+    struct #{m}FieldControl: ViewModifier {
+        @Environment(\\.#{ctx.lower}FieldLabel) private var label
 
         func body(content: Content) -> some View {
-            if let label { content.accessibilityLabel(label) } else { content }
+            if let label {
+                content
+                    .accessibilityLabel { own in
+                        label
+                        own
+                    }
+                    .preference(key: #{m}FieldTakenKey.self, value: true)
+            } else {
+                content
+            }
+        }
+    }
+
+    extension View {
+        /// The control of the field around it, if there is one: VoiceOver reads it with the
+        /// field's label before its own. The design's text field, text area and select take it
+        /// themselves; a control of the app's own takes it with this.
+        public func #{ctx.lower}FieldControl() -> some View {
+            modifier(#{m}FieldControl())
         }
     }
 
     /// #{String.capitalize(article(c.name))}: its label and error message around a control.
-    /// VoiceOver reads the control with the label.
+    /// VoiceOver reads the control with the label (`#{ctx.lower}FieldControl()`).
     /// `#{m}Field(label: Text("Email"), errorMessage: error.map(Text.init)) { TextField(…) }`
     public struct #{m}Field<Content: View>: View {
     #{stored(args ++ slot_args)}    var content: Content
-    #{env(c, spec)}
+    #{state}#{env(c, spec)}
         public init(
     #{wrap(params(args ++ slot_args, ["@ViewBuilder content: () -> Content"]), "        ", ",")}
         ) {
@@ -963,9 +1009,9 @@ defmodule Prism.Generator.Swift.Components do
         public var body: some View {
             #{let_looks(ctx, c, spec, given, "        ")}
             VStack(alignment: .leading, spacing: 0) {
-    #{before}            content.modifier(#{m}FieldAccessibility(label: #{label_arg}))
+    #{before}            content#{given_label}
     #{after_}        }
-            .#{ctx.lower}Look(looks.root)
+            .#{ctx.lower}Look(looks.root)#{taken}
         }
     }
     """
@@ -1088,7 +1134,7 @@ defmodule Prism.Generator.Swift.Components do
     """
   end
 
-  defp kind(ctx, _design, %{name: :select} = c, spec) do
+  defp kind(ctx, design, %{name: :select} = c, spec) do
     m = ctx.m
     parts = for p <- c.parts, do: p.name
     icon? = :icon in parts
@@ -1175,7 +1221,7 @@ defmodule Prism.Generator.Swift.Components do
                     .#{ctx.lower}Look(#{field_look})
     #{icon}        }
             .menuIndicator(.hidden)
-            .#{ctx.lower}PlainMenu()
+            .#{ctx.lower}PlainMenu()#{field_control(ctx, design, "\n        ")}
             .#{ctx.lower}Look(looks.root)
         }#{room}
     }
@@ -1263,6 +1309,14 @@ defmodule Prism.Generator.Swift.Components do
       value = "." <> Enum.at(a.cases, -1)
       if a.label, do: "#{a.name}: #{value}", else: value
     end)
+  end
+
+  # Inside a field, a control takes the field's label (`.mFieldControl()`), when the design
+  # has fields: `.mFieldControl()` after `indent`.
+  defp field_control(ctx, design, indent) do
+    if Enum.any?(design.components, &(&1.name == :field)),
+      do: "#{indent}.#{ctx.lower}FieldControl()",
+      else: ""
   end
 
   # Arguments one per line, `indent` before each, `sep` after all but the last.

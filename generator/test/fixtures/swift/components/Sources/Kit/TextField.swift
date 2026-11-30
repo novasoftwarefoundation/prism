@@ -76,6 +76,7 @@ public struct KitTextFieldModifier: ViewModifier {
                     .frame(maxHeight: .infinity)
                     .kitBox(looks.prefix)
                 content
+                            .kitFieldControl()
                     .textFieldStyle(.plain)
                     .padding(looks.root.padding.edgeInsets())
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -87,6 +88,7 @@ public struct KitTextFieldModifier: ViewModifier {
             .geometryGroup()
         } else {
             content
+                        .kitFieldControl()
                 .textFieldStyle(.plain)
                 .kitText(looks.root)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -238,7 +238,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
 
       value_attrs = for {v, n} <- values, {name, value} <- v.attrs, do: {name, fill(value, n)}
       value_classes = for {v, _} <- values, do: v.class
-      rest = if spec.rest == :root, do: Map.to_list(assigns.rest), else: []
+      rest = if spec.rest == :root, do: root_rest(spec, Map.to_list(assigns.rest)), else: []
 
       aria = if spec.rest == :root, do: invalid_aria(spec, nil, assigns), else: []
 
@@ -279,6 +279,22 @@ if Code.ensure_loaded?(Phoenix.Component) do
          else: []
     end
 
+    # A select's field is its form control: the app's `aria-*` attributes are the field's,
+    # and with the select's `id` the field gets one of its own, `<id>-field`, so
+    # `aria-labelledby` can name it with a label and its own text, the choice.
+    defp control_attrs(%{name: :select}, :field, assigns) do
+      rest = Map.to_list(assigns.rest)
+      id = Enum.find_value(rest, fn {key, value} -> to_string(key) == "id" && value end)
+      if(id, do: [id: "#{id}-field"], else: []) ++ Enum.filter(rest, &aria?/1)
+    end
+
+    defp control_attrs(_spec, _part, _assigns), do: []
+
+    defp root_rest(%{name: :select}, rest), do: Enum.reject(rest, &aria?/1)
+    defp root_rest(_spec, rest), do: rest
+
+    defp aria?({key, _}), do: String.starts_with?(to_string(key), "aria-")
+
     defp part_classes(spec, part, assigns),
       do: for({:class, ^part, class} <- effects(spec, assigns), do: class)
 
@@ -298,6 +314,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
              p.attrs ++
                natives(spec, p.name, assigns) ++
                invalid_aria(spec, p.name, assigns) ++
+               control_attrs(spec, p.name, assigns) ++
                [class: [p.class | part_classes(spec, p.name, assigns)]], entries}
           ]
       end

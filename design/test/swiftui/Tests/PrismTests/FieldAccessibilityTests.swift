@@ -4,10 +4,11 @@ import SwiftUI
 import Testing
 import UIKit
 
-/// A field gives VoiceOver its label on its control (`accessibilityLabel`), so the label is no
-/// stop of its own; the error message stays one (Flux 10557890343).
+/// A field gives VoiceOver its label on its control, before the control's own label
+/// (`prismFieldControl()`), so the label is no stop of its own; the error message stays one,
+/// and a text field's prefix keeps its own name (Flux 10557890343).
 ///
-/// This checks the stops around the control. The control's own name can't be read in the
+/// This checks SwiftUI's elements around the control, and a select's, which is SwiftUI's. The control's own name can't be read in the
 /// test's process: UIKit's text field exposes its accessibility only with UIKit's
 /// accessibility bundle loaded, as VoiceOver or a UI test loads it. That part is checked with
 /// VoiceOver.
@@ -46,6 +47,28 @@ struct FieldAccessibilityTests {
                 TextField("", text: .constant("someone@")).prismTextField(invalid: true)
             })
         #expect(stops == ["Enter a valid email address"], "VoiceOver stops at \(stops)")
+    }
+
+    @Test @MainActor func aSelectIsReadWithTheLabelAndItsChoice() async throws {
+        let stops = try await stops(
+            of: PrismField(label: Text("Language")) {
+                PrismSelect { Button("English") {} } label: { Text("Nederlands") }
+            })
+        #expect(stops == ["Language, Nederlands"], "VoiceOver stops at \(stops)")
+    }
+
+    @Test @MainActor func aPrefixKeepsItsOwnName() async throws {
+        let stops = try await stops(
+            of: PrismField(label: Text("Amount")) {
+                TextField("", text: .constant("100")).prismTextField { Text("€") }
+            })
+        #expect(stops == ["€"], "VoiceOver stops at \(stops)")
+    }
+
+    @Test @MainActor func aControlOfTheAppsOwnKeepsTheLabelAsAStop() async throws {
+        let stops = try await stops(
+            of: PrismField(label: Text("Email")) { Text("Not a control") })
+        #expect(stops == ["Email", "Not a control"], "VoiceOver stops at \(stops)")
     }
 }
 #endif

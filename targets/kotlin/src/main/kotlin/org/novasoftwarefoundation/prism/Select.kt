@@ -160,7 +160,7 @@ public fun PrismSelect(
             Box(
                 Modifier
                     .prismFieldControl()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
                     .onFocusChanged { focused = it.hasFocus }
                     .fillMaxWidth()
                     .prismBox(field.withoutPadding),

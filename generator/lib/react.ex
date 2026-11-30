@@ -73,7 +73,8 @@ defmodule Prism.Generator.React do
 
   # Names every component's props or code use.
   @reserved ~w(className children as ref key rest element Element classNames present forwardRef
-               fieldControl id labelId errorMessageId selfId useId FieldContext useFieldControl)
+               fieldControl id labelId errorMessageId selfId useId FieldContext useFieldControl
+               ariaProps rootProps splitAria)
 
   # A field links its label and error message to the form control inside it (`FieldContext`):
   # these controls take them, the select on its field, a button whose text is the choice.
@@ -344,7 +345,11 @@ defmodule Prism.Generator.React do
     hooks = for hook <- ~w(useId), body =~ "#{hook}(", do: hook
 
     helpers =
-      for(helper <- ~w(classNames present useFieldControl), body =~ "#{helper}(", do: helper) ++
+      for(
+        helper <- ~w(classNames present useFieldControl splitAria),
+        body =~ "#{helper}(",
+        do: helper
+      ) ++
         if(body =~ "FieldContext.Provider", do: ["FieldContext"], else: [])
 
     import_line(["forwardRef" | hooks] ++ types, "react") <>
@@ -866,6 +871,10 @@ defmodule Prism.Generator.React do
           {"ref={ref as Ref<#{Map.fetch!(@dom, element)}>}",
            "{...(rest as ComponentPropsWithoutRef<#{js_str(element)}>)}"}
 
+        # A select's own aria-* props go on its field, the form control (`aria_prelude/1`).
+        _ when spec.aria == :select ->
+          {"ref={ref}", "{...rootProps}"}
+
         _ ->
           {"ref={ref}", "{...rest}"}
       end
@@ -930,7 +939,11 @@ defmodule Prism.Generator.React do
     # needs its id only inside a field.
     aria =
       if spec.aria == :select and p.name == :field,
-        do: [~s|id={fieldControl["aria-labelledby"] && selfId}|, "{...fieldControl}"],
+        do: [
+          ~s|id={fieldControl["aria-labelledby"] && selfId}|,
+          "{...fieldControl}",
+          "{...ariaProps}"
+        ],
         else: []
 
     attrs =
@@ -1138,7 +1151,7 @@ defmodule Prism.Generator.React do
         String.replace(
           helpers(),
           ~s(import type { ReactNode } from "react";),
-          ~s(import { createContext, useContext, type ReactNode } from "react";)
+          ~s(import { createContext, useContext, type AriaAttributes, type ReactNode } from "react";)
         ) <> field_helpers(),
       else: helpers()
   end
@@ -1188,6 +1201,19 @@ defmodule Prism.Generator.React do
 
     /** The field around a form control, or `null` outside one. */
     export const FieldContext = createContext<FieldControl | null>(null);
+
+    /**
+     * The `aria-*` props apart from the others: a component whose form control is one of its
+     * parts (a select's field) gives them to that control.
+     */
+    export function splitAria<Props extends object>(props: Props): [AriaAttributes, Props] {
+      const aria: Record<string, unknown> = {};
+      const others: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(props)) {
+        (key.startsWith("aria-") ? aria : others)[key] = value;
+      }
+      return [aria as AriaAttributes, others as Props];
+    }
 
     /**
      * A form control's ARIA attributes: `aria-invalid` while it is invalid, and inside a field
@@ -1241,6 +1267,7 @@ defmodule Prism.Generator.React do
     """
       const selfId = useId();
       const fieldControl = useFieldControl(#{invalid_arg(spec)}, selfId);
+      const [ariaProps, rootProps] = splitAria(rest);
     """
   end
 

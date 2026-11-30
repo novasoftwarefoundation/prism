@@ -80,6 +80,7 @@ public struct PrismTextAreaModifier: ViewModifier {
         let looks = PrismTextAreaLooks(
             variant, editor: editor, focused: focused, disabled: !isEnabled, invalid: invalid)
         content
+                .prismFieldControl()
             .scrollContentBackground(.hidden)
             .frame(minHeight: line(looks.root))
             .prismText(looks.root)

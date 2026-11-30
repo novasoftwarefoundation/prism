@@ -108,6 +108,7 @@ public struct KitSelect<Label: View, Content: View>: View {
         }
         .menuIndicator(.hidden)
         .kitPlainMenu()
+        .kitFieldControl()
         .kitLook(looks.root)
     }
 

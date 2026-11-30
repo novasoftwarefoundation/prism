@@ -275,6 +275,17 @@ defmodule Prism.Generator.PhoenixTest do
                )
     end
 
+    test "a select's aria attributes go on its field, which gets an id from the select's" do
+      assigns = %{}
+
+      assert html(
+               ~H"<Kit.select id='license' aria-labelledby='license-label license-field' aria-describedby='license-error'>Pick</Kit.select>"
+             ) ==
+               norm(
+                 ~s(<div id="license" class="kit-select"><button type="button" id="license-field" aria-labelledby="license-label license-field" aria-describedby="license-error" class="kit-select__field">Pick</button></div>)
+               )
+    end
+
     test "with a prefix, a text field is a wrapper; its input takes the app's attributes and states" do
       assigns = %{}
 
