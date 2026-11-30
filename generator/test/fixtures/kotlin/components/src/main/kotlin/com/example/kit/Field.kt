@@ -4,14 +4,26 @@ package com.example.kit
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 
 /** The variant of a field. */
 public enum class KitFieldVariant {
@@ -63,26 +75,73 @@ public class KitFieldLooks(
 }
 
 /**
+ * What a field gives its control for TalkBack: its label, and its error message
+ * while it is invalid. The design's text field, text area and select take them on their own
+ * node with [kitFieldControl]; a control of the app's own takes them the same way.
+ */
+@Stable
+public class KitFieldSemantics internal constructor(
+    public val label: String?,
+    public val errorMessage: String?,
+) {
+    internal var controls: Int by mutableIntStateOf(0)
+}
+
+/** The field around a control, or `null` outside one. */
+public val LocalKitField: ProvidableCompositionLocal<KitFieldSemantics?> =
+    compositionLocalOf { null }
+
+/**
+ * The control of the field around it, if there is one: TalkBack reads the control with the
+ * field's label, and with its error message while the field is invalid, as Material's text
+ * field reads its own; the field then leaves them out as nodes of their own.
+ */
+@Composable
+public fun Modifier.kitFieldControl(): Modifier {
+    val field = LocalKitField.current ?: return this
+    DisposableEffect(field) {
+        field.controls++
+        onDispose { field.controls-- }
+    }
+    return semantics {
+        field.label?.let { text = AnnotatedString(it) }
+        field.errorMessage?.let { error(it) }
+    }
+}
+
+/**
  * A field: a label above the app's control and an error
  * message below it. Its label follows the control's focus, which it reads itself, and
- * `invalid`, which the app gives the control too.
+ * `invalid`, which the app gives the control too. TalkBack reads the control with the label
+ * and, while it is invalid, the error message (kitFieldControl).
  *
- * `KitField(label = { Text("Email") }) { KitTextField(state) }`
+ * `KitField(label = "Email") { KitTextField(state) }`
  */
 @Composable
 public fun KitField(
     modifier: Modifier = Modifier,
     variant: KitFieldVariant? = null,
     invalid: Boolean = false,
-    label: (@Composable () -> Unit)? = null,
-    errorMessage: (@Composable () -> Unit)? = null,
+    label: String? = null,
+    errorMessage: String? = null,
     content: @Composable () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     val looks = KitFieldLooks(variant = variant, focused = focused, invalid = invalid)
+    val field = remember(label, errorMessage, invalid) {
+        KitFieldSemantics(label, errorMessage?.takeIf { invalid })
+    }
+    // While a control reads them, the label and the error message are its, not nodes of
+    // their own.
+    val taken = if (field.controls > 0) Modifier.clearAndSetSemantics {} else Modifier
     Column(modifier.fillMaxWidth().kitBox(looks.root.animated())) {
-        if (label != null) KitLookBox(looks.label.animated()) { label() }
-        Box(Modifier.onFocusChanged { focused = it.hasFocus }) { content() }
-        if (errorMessage != null) KitLookBox(looks.errorMessage.animated()) { errorMessage() }
+        if (label != null) KitLookBox(looks.label.animated(), taken) { Text(text = label) }
+        CompositionLocalProvider(LocalKitField provides field) {
+            Box(Modifier.onFocusChanged { focused = it.hasFocus }) { content() }
+        }
+        if (errorMessage != null) {
+            val message = if (invalid) taken else Modifier
+            KitLookBox(looks.errorMessage.animated(), message) { Text(text = errorMessage) }
+        }
     }
 }

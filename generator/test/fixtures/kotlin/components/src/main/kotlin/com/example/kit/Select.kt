@@ -137,7 +137,8 @@ public fun KitSelect(
         KitText(field) {
             Box(
                 Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
+                    .kitFieldControl()
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
                     .onFocusChanged { focused = it.hasFocus }
                     .fillMaxWidth()
                     .kitBox(field.withoutPadding),

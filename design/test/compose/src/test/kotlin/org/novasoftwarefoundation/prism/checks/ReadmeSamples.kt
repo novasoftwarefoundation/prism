@@ -37,8 +37,8 @@ internal fun RootReadme(save: () -> Unit, saving: Boolean, error: String?, email
     // email is a TextFieldState; the field's label follows its text field's focus.
     PrismField(
         invalid = error != null,
-        label = { Text("Email") },
-        errorMessage = error?.let { message -> @Composable { Text(message) } },
+        label = "Email",
+        errorMessage = error,
     ) {
         PrismTextField(email, invalid = error != null)
     }
@@ -86,8 +86,8 @@ internal fun LibraryReadme(
 
     PrismField(
         invalid = error != null,
-        label = { Text("Email") },
-        errorMessage = error?.let { message -> @Composable { Text(message) } },
+        label = "Email",
+        errorMessage = error,
     ) {
         PrismTextField(email, invalid = error != null, placeholder = { Text("name@example.org") })
     }

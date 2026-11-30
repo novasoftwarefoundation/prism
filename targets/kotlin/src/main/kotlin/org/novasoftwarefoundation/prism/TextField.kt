@@ -131,7 +131,7 @@ public fun PrismTextField(
     val style = root.textStyle(LocalTextStyle.current)
     BasicTextField(
         state = state,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.prismFieldControl().fillMaxWidth(),
         enabled = enabled,
         readOnly = readOnly,
         inputTransformation = inputTransformation,
