@@ -65,7 +65,7 @@ PrismCheckbox(checked = remember, onCheckedChange = { remember = it })
 // A BasicTextField on a TextFieldState; the field's label follows its control's focus.
 PrismField(
     invalid = error != null,
-    label = { Text("Email") },
+    label = "Email",
     errorMessage = error?.let { message -> @Composable { Text(message) } },
 ) {
     PrismTextField(email, invalid = error != null, placeholder = { Text("name@example.org") })
@@ -118,6 +118,7 @@ PrismImagePicker(
 - **States Compose knows come from Compose:** pressed, hovered and focused from the `interactionSource`, a field's focus from its control's, a select's while its menu is open; disabled from `enabled`. The app gives the others: `loading`, `invalid`, a checkbox's and a radio's `checked`.
 - **A text field with a prefix** takes it in `prefix`: a `Text`, or the app's own picker. The prefix fills the field's height before the text, and the field's border goes around both.
 - **Material's `Text` and `Icon`** in a component take its text style and color, from `LocalTextStyle` and `LocalContentColor`.
+- **A field** takes its label as text and gives it to its control for TalkBack: the text field, text area or select inside it is read with the label, and the label is no stop of its own. A control of the app's own takes it with `Modifier.prismFieldControl()`. The error message is a slot and a polite live region, so TalkBack reads it when it appears. Up to 0.8.0 the label was a slot: `label = { Text("Email") }` is now `label = "Email"`.
 - **A spinner** has progress semantics, so TalkBack reads its value; name it with `Modifier.semantics { contentDescription = "Uploading" }`.
 - **An image picker's preview** shows the app's image cropped to it: `Modifier.fillMaxSize()` and `ContentScale.Crop`.
 - **Each component's looks** are data too: `PrismButtonLooks(PrismButtonVariant.Primary, pressed = true).root` is the `PrismLook` the button draws, for a composable of the app's own. `Modifier.prismBox(look)`, `PrismText(look) { … }` and `PrismLookBox(look) { … }` draw a look on any content.

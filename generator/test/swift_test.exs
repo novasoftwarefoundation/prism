@@ -420,7 +420,13 @@ defmodule Prism.Generator.SwiftTest do
       # pull-down button; the plain ones draw the content as it is, as iOS does.
       text_field = body(ExampleComponents.__schema__(), "Sources/Kit/TextField.swift")
       # With a prefix and without one.
-      assert length(Regex.scan(~r/content\n +\.textFieldStyle\(\.plain\)\n/, text_field)) == 2
+      # Inside a field, the input takes the field's label first (`.kitFieldControl()`).
+      assert length(
+               Regex.scan(
+                 ~r/content\n(?: +\.kitFieldControl\(\)\n)? +\.textFieldStyle\(\.plain\)\n/,
+                 text_field
+               )
+             ) == 2
 
       # A design whose text field has no prefix part.
       {_, plain, _} =
@@ -433,7 +439,7 @@ defmodule Prism.Generator.SwiftTest do
       select = body(ExampleComponents.__schema__(), "Sources/Kit/Select.swift")
 
       assert select =~
-               ".menuIndicator(.hidden)\n        .kitPlainMenu()\n        .kitLook(looks.root)\n"
+               ".menuIndicator(.hidden)\n        .kitPlainMenu()\n        .kitFieldControl()\n        .kitLook(looks.root)\n"
 
       refute select =~ "#if os"
 

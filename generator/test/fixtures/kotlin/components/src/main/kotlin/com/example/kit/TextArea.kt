@@ -120,7 +120,7 @@ public fun KitTextArea(
     val style = root.textStyle(LocalTextStyle.current)
     BasicTextField(
         state = state,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.kitFieldControl().fillMaxWidth(),
         enabled = enabled,
         readOnly = readOnly,
         inputTransformation = inputTransformation,

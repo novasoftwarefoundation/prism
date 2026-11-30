@@ -72,10 +72,12 @@ public struct KitTextFieldModifier: ViewModifier {
                 // Its own width, so a picker's label stays on one line at any
                 // text size; the text takes the rest.
                 prefix
+                    .environment(\.kitFieldLabel, nil)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(maxHeight: .infinity)
                     .kitBox(looks.prefix)
                 content
+                    .kitFieldControl()
                     .textFieldStyle(.plain)
                     .padding(looks.root.padding.edgeInsets())
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -87,6 +89,7 @@ public struct KitTextFieldModifier: ViewModifier {
             .geometryGroup()
         } else {
             content
+                .kitFieldControl()
                 .textFieldStyle(.plain)
                 .kitText(looks.root)
                 .frame(maxWidth: .infinity, alignment: .leading)

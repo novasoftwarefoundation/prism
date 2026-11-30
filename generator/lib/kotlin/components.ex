@@ -10,7 +10,7 @@ defmodule Prism.Generator.Kotlin.Components do
   | `spinner` | `MSpinner`, a `Canvas` with progress semantics | `MSpinner(variant = MSpinnerVariant.Accent, progress = 0.4f)` |
   | `checkbox` | `MCheckbox`, on `Modifier.toggleable` | `MCheckbox(checked, onCheckedChange = { checked = it })` |
   | `text_field`, `text_area` | `MTextField`, `MTextArea`, a `BasicTextField` with a decorator | `MTextField(state, invalid = invalid, prefix = { Text("€") })` |
-  | `field` | `MField`, a column around the app's control | `MField(label = { Text("Email") }) { MTextField(state) }` |
+  | `field` | `MField`, a column around the app's control | `MField(label = "Email") { MTextField(state) }` |
   | `radio_group`, `radio` | `MRadioGroup` (`Modifier.selectableGroup`), `MRadio` (`Modifier.selectable`) | `MRadio(checked, onClick = { … }) { Text("Yes") }` |
   | `select` | `MSelect`, on Material's `ExposedDropdownMenuBox` | `MSelect(expanded, onExpandedChange, label = { Text(choice) }) { Option(…) { … } }` |
   | `image_picker` | `MImagePicker`, a row | `MImagePicker(preview = { Image(…) }, button = { MButton(…) { … } })` |
@@ -42,9 +42,10 @@ defmodule Prism.Generator.Kotlin.Components do
   - **Each flag** is a `Boolean` with the design's default.
   - **A part the app fills** is a composable slot: the button's `icon` (with
     `iconSide`, `MSide.Start` or `MSide.End`, for a part the app may put at
-    either side), a text field's `prefix`, a field's `label` and
-    `errorMessage`, a select's `icon`. While the part is there, the component
-    has its look with that part.
+    either side), a text field's `prefix`, a select's `icon`. While the part
+    is there, the component has its look with that part. A field's `label` is
+    text (`String?`), which the field gives its control for TalkBack, and its
+    `errorMessage` a slot (ADR 0015).
   - **The states Compose knows come from Compose:** pressed, hovered and
     focused from the `interactionSource` (a field's focus from its control's,
     a select's while its menu is open or its field has focus), disabled from
@@ -65,7 +66,11 @@ defmodule Prism.Generator.Kotlin.Components do
   TalkBack; a checkbox draws its check mark; a text field and a text area are
   Compose's `BasicTextField` with a decorator that draws the box, its prefix
   and its placeholder; a select's list is Material's exposed dropdown menu with
-  the listbox's look, its options the app's, in `Option`; a step indicator has
+  the listbox's look, its options the app's, in `Option`; a field gives its
+  label to its control (`Modifier.mFieldControl()`, which the text field, the
+  text area and the select apply), so TalkBack reads it on the control's node
+  and the field leaves it out as a node of its own, and its error message is a
+  polite live region, read when it appears; a step indicator has
   tabular numbers; a field, a text field, a select and a message bar take the
   width they are given, as the web's block elements do. A look's colors and
   opacity animate over its transition; a move in the same update happens at
@@ -257,6 +262,20 @@ defmodule Prism.Generator.Kotlin.Components do
     {~r/\brotate\(/, "androidx.compose.ui.graphics.drawscope.rotate"},
     {~r/\btakeOrElse\b/, "androidx.compose.ui.graphics.takeOrElse"},
     {~r/\bRole\b/, "androidx.compose.ui.semantics.Role"},
+    {~r/\.clearAndSetSemantics \{/, "androidx.compose.ui.semantics.clearAndSetSemantics"},
+    {~r/\bsemantics \{/, "androidx.compose.ui.semantics.semantics"},
+    {~r/\bliveRegion = /, "androidx.compose.ui.semantics.liveRegion"},
+    {~r/\bLiveRegionMode\b/, "androidx.compose.ui.semantics.LiveRegionMode"},
+    {~r/\btext = AnnotatedString\(/, "androidx.compose.ui.semantics.text"},
+    {~r/\bAnnotatedString\(/, "androidx.compose.ui.text.AnnotatedString"},
+    {~r/\bText\(text = /, "androidx.compose.material3.Text"},
+    {~r/\bDisposableEffect\(/, "androidx.compose.runtime.DisposableEffect"},
+    {~r/\bProvidableCompositionLocal\b/, "androidx.compose.runtime.ProvidableCompositionLocal"},
+    {~r/\bcompositionLocalOf \{/, "androidx.compose.runtime.compositionLocalOf"},
+    {~r/\bmutableIntStateOf\(/, "androidx.compose.runtime.mutableIntStateOf"},
+    {~r/var \w+: \w+ by mutableIntStateOf/, "androidx.compose.runtime.setValue"},
+    {~r/@Stable\b/, "androidx.compose.runtime.Stable"},
+    {~r/\bremember\(/, "androidx.compose.runtime.remember"},
     {~r/\bTextAlign\b/, "androidx.compose.ui.text.style.TextAlign"},
     {~r/\.dp\b/, "androidx.compose.ui.unit.dp"},
     {~r/\.sp\b/, "androidx.compose.ui.unit.sp"}
@@ -505,6 +524,13 @@ defmodule Prism.Generator.Kotlin.Components do
 
   # The arguments the app gives the composable: not the states Compose gives, nor the
   # looks with a part (the part's slot says it), nor those `except` names.
+  # A control reads the field around it (`MFieldControl`) when the design has fields.
+  defp field_control(ctx, design) do
+    if Enum.any?(design.components, &(&1.name == :field)),
+      do: "#{ctx.lower}FieldControl().",
+      else: ""
+  end
+
   defp own(c, spec, except) do
     Enum.reject(spec.args, fn a ->
       a.name in except or match?({:with, _}, a.kind) or platform(c, a.kind) != nil
@@ -774,8 +800,20 @@ defmodule Prism.Generator.Kotlin.Components do
     """
   end
 
-  defp kind(ctx, _design, %{name: k} = c, spec) when k in [:text_field, :text_area] do
+  defp kind(ctx, design, %{name: k} = c, spec) when k in [:text_field, :text_area] do
     m = ctx.m
+    control = field_control(ctx, design)
+
+    # A prefix (a select as a currency picker) is no control of the field around it.
+    prefix_call =
+      if control == "",
+        do: " prefix() ",
+        else:
+          "\n" <>
+            String.duplicate(" ", 32) <>
+            "CompositionLocalProvider(Local#{m}Field provides null) { prefix() }\n" <>
+            String.duplicate(" ", 28)
+
     pascal = Kotlin.pascal(k)
     prefix? = part?(c, :prefix)
     args = own(c, spec, [])
@@ -806,7 +844,7 @@ defmodule Prism.Generator.Kotlin.Components do
                                     Modifier.fillMaxHeight().#{ctx.lower}Box(looks.prefix),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    #{m}Text(looks.prefix) { prefix() }
+                                    #{m}Text(looks.prefix) {#{prefix_call}}
                                 }
                             }
         """,
@@ -829,7 +867,7 @@ defmodule Prism.Generator.Kotlin.Components do
         val style = root.textStyle(LocalTextStyle.current)
         BasicTextField(
             state = state,
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.#{control}fillMaxWidth(),
             enabled = enabled,
             readOnly = readOnly,
             inputTransformation = inputTransformation,
@@ -866,8 +904,11 @@ defmodule Prism.Generator.Kotlin.Components do
     label? = part?(c, :label)
     error? = part?(c, :error_message)
 
+    # The label is text, so the field can give it to its control for TalkBack: a control
+    # is its own node, which a column around it can't merge. The error message is the
+    # app's slot, a live region of its own, which TalkBack reads when it appears.
     slots =
-      if(label?, do: ["label: (@Composable () -> Unit)? = null"], else: []) ++
+      if(label?, do: ["label: String? = null"], else: []) ++
         if(error?, do: ["errorMessage: (@Composable () -> Unit)? = null"], else: [])
 
     focus? = Enum.any?(spec.states, &(platform(c, &1.kind) == "focused"))
@@ -877,24 +918,75 @@ defmodule Prism.Generator.Kotlin.Components do
         do: "    var focused by remember { mutableStateOf(false) }\n",
         else: ""
 
-    control =
+    control_box =
       if focus?,
-        do: "        Box(Modifier.onFocusChanged { focused = it.hasFocus }) { content() }\n",
-        else: "        content()\n"
+        do: "Box(Modifier.onFocusChanged { focused = it.hasFocus }) { content() }",
+        else: "content()"
+
+    label_rows =
+      if label?,
+        do:
+          "    // While a control reads it, the label is the control's, not a node of its own.\n" <>
+            "    val taken = if (field.controls > 0) Modifier.clearAndSetSemantics {} else Modifier\n" <>
+            "    Column(modifier.fillMaxWidth().#{ctx.lower}Box(looks.root.animated())) {\n" <>
+            "        if (label != null) #{m}LookBox(looks.label.animated(), taken) { Text(text = label) }\n",
+        else: "    Column(modifier.fillMaxWidth().#{ctx.lower}Box(looks.root.animated())) {\n"
+
+    error_row =
+      if error?,
+        do:
+          "        if (errorMessage != null) {\n" <>
+            "            val announced = Modifier.semantics { liveRegion = LiveRegionMode.Polite }\n" <>
+            "            #{m}LookBox(looks.errorMessage.animated(), announced) { errorMessage() }\n" <>
+            "        }\n",
+        else: ""
 
     """
     /**
+     * What #{article(c.name)} gives its control for TalkBack: its label. The design's text
+     * field, text area and select take it on their own node with [#{ctx.lower}FieldControl]; a
+     * control of the app's own takes it the same way.
+     */
+    @Stable
+    public class #{m}FieldSemantics internal constructor(public val label: String?) {
+        internal var controls: Int by mutableIntStateOf(0)
+    }
+
+    /** The field around a control, or `null` outside one. */
+    public val Local#{m}Field: ProvidableCompositionLocal<#{m}FieldSemantics?> =
+        compositionLocalOf { null }
+
+    /**
+     * The control of the field around it, if there is one: TalkBack reads the control with the
+     * field's label, as Material's text field reads its own, and the field leaves the label out
+     * as a node of its own.
+     */
+    @Composable
+    public fun Modifier.#{ctx.lower}FieldControl(): Modifier {
+        val field = Local#{m}Field.current ?: return this
+        DisposableEffect(field) {
+            field.controls++
+            onDispose { field.controls-- }
+        }
+        return semantics { field.label?.let { text = AnnotatedString(it) } }
+    }
+
+    /**
      * #{String.capitalize(article(c.name))}: a label above the app's control and an error
      * message below it. Its label follows the control's focus, which it reads itself, and
-     * `invalid`, which the app gives the control too.
+     * `invalid`, which the app gives the control too. TalkBack reads the control with the label
+     * (#{ctx.lower}FieldControl), and the error message when it appears (a live region).
      *
-     * `#{m}Field(label = { Text("Email") }) { #{m}TextField(state) }`
+     * `#{m}Field(label = "Email") { #{m}TextField(state) }`
      */
     @Composable
     public fun #{m}Field(
     #{params(["modifier: Modifier = Modifier"], args, enabled_param(c, spec) ++ slots ++ ["content: @Composable () -> Unit"])}) {
-    #{focus}#{val_looks(ctx, c, spec, %{})}    Column(modifier.fillMaxWidth().#{ctx.lower}Box(looks.root.animated())) {
-    #{if label?, do: "        if (label != null) #{m}LookBox(looks.label.animated()) { label() }\n", else: ""}#{control}#{if error?, do: "        if (errorMessage != null) #{m}LookBox(looks.errorMessage.animated()) { errorMessage() }\n", else: ""}    }
+    #{focus}#{val_looks(ctx, c, spec, %{})}    val field = remember(#{if label?, do: "label", else: ""}) { #{m}FieldSemantics(#{if label?, do: "label", else: "null"}) }
+    #{label_rows}        CompositionLocalProvider(Local#{m}Field provides field) {
+                #{control_box}
+            }
+    #{error_row}    }
     }
     """
   end
@@ -972,8 +1064,15 @@ defmodule Prism.Generator.Kotlin.Components do
     """
   end
 
-  defp kind(ctx, _design, %{name: :select} = c, spec) do
+  defp kind(ctx, design, %{name: :select} = c, spec) do
     m = ctx.m
+
+    control =
+      case field_control(ctx, design) do
+        "" -> ""
+        call -> ".#{String.trim_trailing(call, ".")}\n                    "
+      end
+
     # The list's and the options' states are the options' (in `Option`), not the select's.
     listed =
       for s <- spec.states,
@@ -1077,7 +1176,7 @@ defmodule Prism.Generator.Kotlin.Components do
             #{m}Text(field) {
                 Box(
                     Modifier
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
+                        #{control}.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
                         .onFocusChanged { focused = it.hasFocus }
                         .fillMaxWidth()
                         .#{ctx.lower}Box(field.withoutPadding),
