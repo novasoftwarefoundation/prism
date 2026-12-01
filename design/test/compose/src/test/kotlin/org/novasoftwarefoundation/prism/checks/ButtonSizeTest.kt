@@ -52,4 +52,20 @@ class ButtonSizeTest {
         )
         assertEquals(16.dp, PrismButtonLooks(PrismButtonVariant.Icon, size = PrismButtonSize.Small).root.size)
     }
+
+    /** Plain and text buttons space their icon 8dp from the label, at both sizes; a text button had no gap. */
+    @Test
+    fun plainAndTextSpaceTheirIcon() {
+        for (size in PrismButtonSize.entries) {
+            for (variant in listOf(PrismButtonVariant.Plain, PrismButtonVariant.Text)) {
+                assertEquals("$variant $size", 8.dp, PrismButtonLooks(variant, size = size, withIcon = true).root.gap)
+                assertEquals(
+                    "$variant $size pressed",
+                    8.dp,
+                    PrismButtonLooks(variant, size = size, withIcon = true, pressed = true).root.gap,
+                )
+                assertNull(PrismButtonLooks(variant, size = size).root.gap)
+            }
+        }
+    }
 }

@@ -99,6 +99,7 @@ defmodule Prism.Design.Components do
       padding: [y: 1, x: 0],
       web: [doc: "Text button - brand-colored text, minimal styling"] do
       state :pressed, padding: [top: 2, bottom: 0]
+      with_part :icon, gap: 8, web: [doc: "Text button with icon"]
     end
 
     # The tone's light color behind the tone's color, as a primary button is laid out.

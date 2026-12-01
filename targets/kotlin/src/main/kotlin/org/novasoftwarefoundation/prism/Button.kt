@@ -170,6 +170,9 @@ public class PrismButtonLooks(
         if (variant == PrismButtonVariant.Text && pressed) {
             root += PrismLook(padding = PrismInsets(top = 2.dp, bottom = 0.dp))
         }
+        if (variant == PrismButtonVariant.Text && withIcon) {
+            root += PrismLook(gap = 8.dp)
+        }
         if (variant == PrismButtonVariant.Soft && pressed) {
             root += PrismLook(
                 padding = PrismInsets(top = 16.dp, bottom = 14.dp),

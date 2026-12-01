@@ -118,7 +118,28 @@ defmodule Prism.Design.ComponentsTest do
              [label: nil, icon: nil, spinner: :spinner]
 
     assert for(v <- button.variants, w <- v.with_parts, do: {v.name, w.part}) ==
-             [primary: :icon, secondary: :icon, plain: :icon, soft: :icon]
+             [primary: :icon, secondary: :icon, plain: :icon, text: :icon, soft: :icon]
+  end
+
+  # A text button with an icon had no gap: the icon touched its label. Every variant
+  # but the link and the icon button spaces its icon from its label, plain and text
+  # by 8. A size changes the icon, never the gap.
+  test "every button with a label and an icon spaces the icon from the label" do
+    button = Enum.find(@design.components, &(&1.name == :button))
+
+    gaps =
+      for v <- button.variants,
+          v.axis == :variant,
+          w <- v.with_parts,
+          w.part == :icon,
+          into: %{},
+          do: {v.name, w.style[:gap]}
+
+    assert gaps == %{primary: 12, secondary: 12, plain: 8, text: 8, soft: 12}
+
+    for v <- button.variants, v.axis == :size, w <- v.with_variants do
+      refute Keyword.has_key?(w.style, :gap), "#{v.name} #{w.name} changes the gap"
+    end
   end
 
   # A tone colors the background of a primary button, and the text (and the
