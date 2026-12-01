@@ -128,11 +128,11 @@ defmodule Prism.Design.ComponentsTest do
     tone = &Enum.find(button.variants, fn v -> v.name == &1 end)
 
     colors = %{
-      success: {:success, :white, :successlight},
-      warning: {:warning, :white, :warninglight},
-      danger: {:error, :white, :errorlight},
-      neutral: {:grey1, :white, nil},
-      highlight: {:tertiary, :grey1, nil}
+      success: {:success, :on_accent, :success_container},
+      warning: {:warning, :on_accent, :warning_container},
+      danger: {:error, :on_accent, :error_container},
+      neutral: {:on_surface, :on_accent, nil},
+      highlight: {:secondary, :on_secondary, nil}
     }
 
     for {name, {color, on, light}} <- colors do
@@ -266,23 +266,23 @@ defmodule Prism.Design.ComponentsTest do
              [{16, [size: 16]}, {20, [size: 20]}, {32, [size: 32]}]
   end
 
-  test "with a progress value, a grey4 track and a 16% stroke; the button's spinner is 20px" do
+  test "with a progress value, a surface_container_high track and a 16% stroke; the button's spinner is 20px" do
     spinner = Enum.find(@design.components, &(&1.name == :spinner))
 
-    assert [%{name: :progress, style: [stroke: {16, :percent}, track: :grey4]}] =
+    assert [%{name: :progress, style: [stroke: {16, :percent}, track: :surface_container_high]}] =
              spinner.values
 
     button = Enum.find(@design.components, &(&1.name == :button))
     assert Enum.find(button.parts, &(&1.name == :spinner)).variants == [size: 20]
   end
 
-  # The inverse spinner's white arc on a white track at 20%, on any colored background.
-  test "the inverse spinner's progress has a white track at 20%" do
+  # The inverse spinner's arc on a track of its color at 20%, on any colored background.
+  test "the inverse spinner's progress has a track of its color at 20%" do
     spinner = Enum.find(@design.components, &(&1.name == :spinner))
     inverse = Enum.find(spinner.variants, &(&1.name == :inverse))
 
-    assert inverse.style == [foreground: :white]
-    assert [%{name: :progress, style: [track: {:white, 0.2}]}] = inverse.values
+    assert inverse.style == [foreground: :on_accent]
+    assert [%{name: :progress, style: [track: {:on_accent, 0.2}]}] = inverse.values
     assert for(v <- spinner.variants, v.name != :inverse, do: v.values) |> Enum.all?(&(&1 == []))
   end
 
@@ -291,7 +291,7 @@ defmodule Prism.Design.ComponentsTest do
 
     assert for(%{axis: :variant} = v <- spinner.variants, do: {v.name, {v.style, v.web}}) == [
              accent: {[foreground: :primary], [doc: "Spinner colors"]},
-             inverse: {[foreground: :white], []}
+             inverse: {[foreground: :on_accent], []}
            ]
   end
 

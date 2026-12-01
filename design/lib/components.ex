@@ -33,9 +33,9 @@ defmodule Prism.Design.Components do
   # The look of a text field: the text field, the text area and the select's field.
   @field [
     typography: :body,
-    foreground: :grey1,
-    background: :white,
-    border: [width: 2, color: :grey3],
+    foreground: :on_surface,
+    background: :surface,
+    border: [width: 2, color: :outline],
     radius: :default
   ]
 
@@ -50,7 +50,7 @@ defmodule Prism.Design.Components do
     # With an icon, a button spaces the icon from its label (`--with-icon`).
     variant :primary,
       background: :primary,
-      foreground: :white,
+      foreground: :on_accent,
       padding: [y: 15, x: 16],
       web: [doc: "Primary button - filled background"] do
       state :pressed, padding: [top: 16, bottom: 14], shadow: :prism_btn_pressed
@@ -76,7 +76,7 @@ defmodule Prism.Design.Components do
     # Without padding (`padded` off), a plain or text button fits its text.
     variant :plain,
       background: :transparent,
-      foreground: :grey1,
+      foreground: :on_surface,
       padding: [y: 4, x: 0],
       web: [doc: "Plain button - text only, no background"] do
       state :pressed, padding: [top: 5, bottom: 3]
@@ -103,7 +103,7 @@ defmodule Prism.Design.Components do
 
     # The tone's light color behind the tone's color, as a primary button is laid out.
     variant :soft,
-      background: :primarylight,
+      background: :primary_container,
       foreground: :primary,
       padding: [y: 15, x: 16],
       web: [doc: "Soft button - the tone's light color as its background"] do
@@ -137,36 +137,36 @@ defmodule Prism.Design.Components do
     # neutral and highlight tones have no light color, so no soft look.
     variants :tone, default: :accent, web: [doc: "Tones"] do
       variant :success do
-        with_variant(:primary, background: :success, foreground: :white)
+        with_variant(:primary, background: :success, foreground: :on_accent)
         with_variant(:secondary, foreground: :success, border: [color: :success])
         with_variant([:plain, :link, :text], foreground: :success)
-        with_variant(:soft, background: :successlight, foreground: :success)
+        with_variant(:soft, background: :success_container, foreground: :success)
       end
 
       variant :warning do
-        with_variant(:primary, background: :warning, foreground: :white)
+        with_variant(:primary, background: :warning, foreground: :on_accent)
         with_variant(:secondary, foreground: :warning, border: [color: :warning])
         with_variant([:plain, :link, :text], foreground: :warning)
-        with_variant(:soft, background: :warninglight, foreground: :warning)
+        with_variant(:soft, background: :warning_container, foreground: :warning)
       end
 
       variant :danger do
-        with_variant(:primary, background: :error, foreground: :white)
+        with_variant(:primary, background: :error, foreground: :on_accent)
         with_variant(:secondary, foreground: :error, border: [color: :error])
         with_variant([:plain, :link, :text], foreground: :error)
-        with_variant(:soft, background: :errorlight, foreground: :error)
+        with_variant(:soft, background: :error_container, foreground: :error)
       end
 
       variant :neutral do
-        with_variant(:primary, background: :grey1, foreground: :white)
-        with_variant(:secondary, foreground: :grey1, border: [color: :grey1])
-        with_variant([:plain, :link, :text], foreground: :grey1)
+        with_variant(:primary, background: :on_surface, foreground: :on_accent)
+        with_variant(:secondary, foreground: :on_surface, border: [color: :on_surface])
+        with_variant([:plain, :link, :text], foreground: :on_surface)
       end
 
       variant :highlight do
-        with_variant(:primary, background: :tertiary, foreground: :grey1)
-        with_variant(:secondary, foreground: :tertiary, border: [color: :tertiary])
-        with_variant([:plain, :link, :text], foreground: :tertiary)
+        with_variant(:primary, background: :secondary, foreground: :on_secondary)
+        with_variant(:secondary, foreground: :secondary, border: [color: :secondary])
+        with_variant([:plain, :link, :text], foreground: :secondary)
       end
     end
 
@@ -215,23 +215,24 @@ defmodule Prism.Design.Components do
       default: nil
     )
 
-    style [height: 44, padding: [x: 12]] ++ @field ++ [transition: @motion, placeholder: :grey2]
+    style [height: 44, padding: [x: 12]] ++
+            @field ++ [transition: @motion, placeholder: :on_surface_variant]
 
     # Before the text: a currency symbol, or the app's own picker. It fills the field's
     # height, with a line at its end.
     part :prefix,
-      background: :grey6,
+      background: :surface_container_low,
       padding: [x: 12],
-      border: [width: 1, color: :grey3, sides: [:right]],
+      border: [width: 1, color: :outline, sides: [:right]],
       web: [doc: "Text field with a prefix"]
 
     state :focused, border: [color: :primary]
-    state :disabled, foreground: :grey3, background: :grey5
+    state :disabled, foreground: :outline, background: :surface_container
     state :invalid, border: [color: :warning], web: [doc: "Text field with an invalid value"]
 
     # On a dark background.
     variant :inverse, web: [doc: "Text field on a dark background"] do
-      state :focused, border: [color: :tertiary]
+      state :focused, border: [color: :secondary]
     end
   end
 
@@ -245,14 +246,16 @@ defmodule Prism.Design.Components do
       default: nil
     )
 
-    style [padding: [y: 8, x: 12]] ++ @field ++ [transition: @motion, placeholder: :grey2]
+    style [padding: [y: 8, x: 12]] ++
+            @field ++ [transition: @motion, placeholder: :on_surface_variant]
+
     state :focused, border: [color: :primary]
-    state :disabled, foreground: :grey3, background: :grey5
+    state :disabled, foreground: :outline, background: :surface_container
     state :invalid, border: [color: :warning], web: [doc: "Text area with an invalid value"]
 
     # On a dark background.
     variant :inverse, web: [doc: "Text area on a dark background"] do
-      state :focused, border: [color: :tertiary]
+      state :focused, border: [color: :secondary]
     end
 
     # The editor in it: the plain text area (no class), or the app's rich-text editor,
@@ -266,7 +269,7 @@ defmodule Prism.Design.Components do
   # color while the control has focus, and the warning color while the field is
   # invalid, which wins over the focus (ADR 0008).
   component :field, web: [section: "Fields"] do
-    part :label, typography: :title6, foreground: :grey1, margin: [bottom: 8]
+    part :label, typography: :title6, foreground: :on_surface, margin: [bottom: 8]
     part :error_message, typography: :caption, foreground: :warning, margin: [top: 4]
 
     state :focused, web: [doc: "Field whose control has focus"] do
@@ -280,7 +283,7 @@ defmodule Prism.Design.Components do
     # On a dark background.
     variant :inverse, web: [doc: "Field on a dark background"] do
       state :focused do
-        part :label, foreground: :tertiary
+        part :label, foreground: :secondary
       end
     end
   end
@@ -297,18 +300,18 @@ defmodule Prism.Design.Components do
     part :control,
       size: 12,
       radius: :full,
-      outline: [width: 2, color: :grey3, offset: 4],
+      outline: [width: 2, color: :outline, offset: 4],
       transition: @motion do
       state :checked, background: :primary, outline: [color: :primary]
     end
 
-    part :label, typography: :label, foreground: :grey1, margin: [top: 2]
+    part :label, typography: :label, foreground: :on_surface, margin: [top: 2]
   end
 
   component :select, web: [section: "Select"] do
     part :field, [height: 44, padding: [left: 12, right: 40]] ++ @field do
       state :focused, border: [color: :primary]
-      state :disabled, foreground: :grey3, background: :grey5
+      state :disabled, foreground: :outline, background: :surface_container
       state :invalid, border: [color: :warning]
     end
 
@@ -317,7 +320,7 @@ defmodule Prism.Design.Components do
     # The list opens 4px below the 44px field.
     part :listbox,
       inset: [left: 0, top: 48],
-      background: :white,
+      background: :surface_bright,
       radius: :default,
       shadow: :prism_card,
       max_height: :dropdown,
@@ -327,16 +330,16 @@ defmodule Prism.Design.Components do
       height: 40,
       padding: [y: 0, x: 32],
       typography: :button,
-      foreground: :grey1,
+      foreground: :on_surface,
       transition: {100, :ease_in_out} do
-      state :hovered, background: :grey5
+      state :hovered, background: :surface_container
       state :selected, foreground: :primary
     end
 
     # On a dark background.
     variant :inverse, web: [doc: "Select on a dark background"] do
       part :field do
-        state :focused, border: [color: :tertiary]
+        state :focused, border: [color: :secondary]
       end
     end
   end
@@ -353,27 +356,26 @@ defmodule Prism.Design.Components do
     end
 
     variant :accent, foreground: :primary, web: [doc: "Spinner colors"]
-    # On a colored or dark background. With a progress value, its white arc goes on a
-    # white track at 20%, which reads on primary, grey1, error and black. On
-    # secondary, success and warning even the white arc alone is below 3:1.
-    variant :inverse, foreground: :white do
-      value(:progress, track: {:white, 0.2})
+    # On a colored or dark background, in the fills' text color. With a progress value,
+    # its arc goes on a track of that color at 20%, which reads on primary, on_surface
+    # and error. On tertiary, success and warning even the white arc alone is below 3:1.
+    variant :inverse, foreground: :on_accent do
+      value(:progress, track: {:on_accent, 0.2})
     end
 
     # With a progress value: a light grey track, and an arc in the spinner's color as
-    # long as the value, with a thicker line than the spinner's own. grey4 is the
-    # closest grey to the #e0e0e0 track this replaces.
+    # long as the value, with a thicker line than the spinner's own.
     value(:progress,
       stroke: {16, :percent},
-      track: :grey4,
+      track: :surface_container_high,
       web: [doc: "Spinner with a progress value"]
     )
   end
 
   component :checkbox, web: [section: "Checkbox (bonus component)"] do
-    style size: 20, border: [width: 2, color: :grey3], radius: 4, transition: @motion
+    style size: 20, border: [width: 2, color: :outline], radius: 4, transition: @motion
     # The foreground is the check mark.
-    state :checked, background: :primary, border: [color: :primary], foreground: :white
+    state :checked, background: :primary, border: [color: :primary], foreground: :on_accent
     state :disabled, opacity: 0.5
   end
 
@@ -384,7 +386,7 @@ defmodule Prism.Design.Components do
       section: "Tags",
       doc: "Base tag styles - colored label with background opacity"
     ] do
-    style radius: :default, background: :white
+    style radius: :default, background: :surface
 
     part :label,
       radius: :default,
@@ -408,9 +410,8 @@ defmodule Prism.Design.Components do
         part :label, background: {:error, 0.2}, foreground: :error
       end
 
-      # #666666 is no token.
       variant :neutral, web: [doc: "Neutral tag"] do
-        part :label, background: {:grey2, 0.2}, foreground: "#666666"
+        part :label, background: {:on_surface_variant, 0.2}, foreground: :neutral
       end
     end
   end
@@ -461,15 +462,15 @@ defmodule Prism.Design.Components do
 
     variants :status, default: :incomplete do
       variant :incomplete,
-        background: :grey4,
-        foreground: :grey2,
+        background: :surface_container_high,
+        foreground: :on_surface_variant,
         web: [doc: "Incomplete step (default)"]
 
-      variant :current, background: :primary, foreground: :white, web: [doc: "Current step"]
+      variant :current, background: :primary, foreground: :on_accent, web: [doc: "Current step"]
 
       variant :complete,
         background: :success,
-        foreground: :white,
+        foreground: :on_accent,
         web: [doc: "Complete step"]
     end
   end
@@ -479,7 +480,13 @@ defmodule Prism.Design.Components do
   # image covers the preview; the file input is the app's.
   component :image_picker, web: [section: "Image pickers"] do
     style gap: 24
-    part :preview, width: 120, height: 90, background: :grey4, border: [width: 2, color: :grey4]
+
+    part :preview,
+      width: 120,
+      height: 90,
+      background: :surface_container_high,
+      border: [width: 2, color: :surface_container_high]
+
     part :button, component: :button
 
     # A profile photo is round; any other image is rectangular, which has no class.

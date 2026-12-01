@@ -42,13 +42,16 @@ public class PrismStepIndicatorLooks(
             ),
         )
         if (status == PrismStepIndicatorStatus.Incomplete) {
-            root += PrismLook(background = Prism.Colors.grey4, foreground = Prism.Colors.grey2)
+            root += PrismLook(
+                background = Prism.Colors.surfaceContainerHigh,
+                foreground = Prism.Colors.onSurfaceVariant,
+            )
         }
         if (status == PrismStepIndicatorStatus.Current) {
-            root += PrismLook(background = Prism.Colors.primary, foreground = Prism.Colors.white)
+            root += PrismLook(background = Prism.Colors.primary, foreground = Prism.Colors.onAccent)
         }
         if (status == PrismStepIndicatorStatus.Complete) {
-            root += PrismLook(background = Prism.Colors.success, foreground = Prism.Colors.white)
+            root += PrismLook(background = Prism.Colors.success, foreground = Prism.Colors.onAccent)
         }
         this.root = root
     }

@@ -39,7 +39,7 @@
 .prism-button--primary:active {
   padding-top: 16px;
   padding-bottom: 14px;
-  box-shadow: inset 0 4px 0 0 rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 4px 0 0 rgba(34, 34, 34, 0.15);
 }
 
 .prism-button--primary:disabled {
@@ -69,7 +69,7 @@
 .prism-button--secondary:active {
   padding-top: 14px;
   padding-bottom: 12px;
-  box-shadow: inset 0 2px 0 0 rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 2px 0 0 rgba(34, 34, 34, 0.15);
 }
 
 .prism-button--secondary:disabled {
@@ -133,7 +133,7 @@
 .prism-button--soft:active {
   padding-top: 16px;
   padding-bottom: 14px;
-  box-shadow: inset 0 4px 0 0 rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 4px 0 0 rgba(34, 34, 34, 0.15);
 }
 
 .prism-button--soft:disabled {
@@ -699,7 +699,7 @@
   width: 100%;
   background-color: #ffffff;
   border-radius: 0.25rem;
-  box-shadow: 0px 5px 20px 0px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 5px 20px 0px rgba(34, 34, 34, 0.1);
   max-height: 317px;
   overflow-y: auto;
   padding: 16px 0;

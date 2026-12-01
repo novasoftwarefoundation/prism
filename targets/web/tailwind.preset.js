@@ -9,43 +9,93 @@
 module.exports = {
   theme: {
     colors: {
-      // Brand colors
+      // Palette
+      "blue-30": "#003DA9",
+      "blue-51": "#4272EF",
+      "blue-75": "#A0B6FF",
+      "blue-93": "#E3EAFD",
+      "gold-30": "#5B4300",
+      "gold-85": "#FFCF60",
+      "gold-94": "#FFECC9",
+      "coral-25": "#7D0012",
+      "coral-62": "#FF5E5E",
+      "coral-70": "#FF8984",
+      "coral-94": "#FFE9E7",
+      "green-30": "#1E5200",
+      "green-67": "#52BA12",
+      "green-75": "#67D02E",
+      "green-98": "#EBFFDF",
+      "orange-30": "#6C3A00",
+      "orange-68": "#F28D15",
+      "orange-75": "#FFA44A",
+      "orange-95": "#FFEFDC",
+      "red-30": "#930008",
+      "red-47": "#DB1E1E",
+      "red-80": "#FFB4AA",
+      "red-95": "#FFECEC",
+      "grey-13": "#222222",
+      "grey-15": "#262626",
+      "grey-17": "#2A2A2A",
+      "grey-20": "#303030",
+      "grey-24": "#393939",
+      "grey-43": "#666666",
+      "grey-47": "#6F6F6F",
+      "grey-63": "#999999",
+      "grey-80": "#C6C6C6",
+      "grey-82": "#CCCCCC",
+      "grey-90": "#E2E2E2",
+      "grey-94": "#EEEEEE",
+      "grey-97": "#F6F6F6",
+      "grey-98": "#FAFAFA",
+      "grey-100": "#FFFFFF",
+
+      // Roles: Accents
       primary: "#4272EF",
-      primarylight: "#E3EAFD",
-      secondary: "#FF5E5E",
-      tertiary: "#FFCF60",
-
-      // Status colors
+      secondary: "#FFCF60",
+      tertiary: "#FF5E5E",
       success: "#52BA12",
-      successlight: "#EBFFDF",
       warning: "#F28D15",
-      warninglight: "#FFEFDC",
       error: "#DB1E1E",
-      errorlight: "#FFECEC",
-      delete: "#DB1E1E",
-      deletelight: "#FFECEC",
 
-      // Neutral colors
-      black: "#000000",
-      grey1: "#222222",
-      grey2: "#999999",
-      grey3: "#CCCCCC",
-      grey4: "#EEEEEE",
-      grey5: "#F6F6F6",
-      grey6: "#FAFAFA",
-      white: "#FFFFFF",
+      // Roles: On accents
+      "on-accent": "#FFFFFF",
+      "on-secondary": "#222222",
+
+      // Roles: Containers
+      "primary-container": "#E3EAFD",
+      "secondary-container": "#FFECC9",
+      "tertiary-container": "#FFE9E7",
+      "success-container": "#EBFFDF",
+      "warning-container": "#FFEFDC",
+      "error-container": "#FFECEC",
+
+      // Roles: Surfaces
+      surface: "#FFFFFF",
+      "surface-container-low": "#FAFAFA",
+      "surface-container": "#F6F6F6",
+      "surface-container-high": "#EEEEEE",
+      "surface-bright": "#FFFFFF",
+
+      // Roles: Text and lines
+      "on-surface": "#222222",
+      "on-surface-variant": "#999999",
+      outline: "#CCCCCC",
+
+      // Roles: Other
+      neutral: "#666666",
+      shadow: "#222222",
     },
     extend: {
       boxShadow: {
         // Nova effect styles
-        "prism-btn-pressed": "inset 0 4px 0 0 rgba(0, 0, 0, 0.15)",
-        "prism-container": "0 10px 30px 0 rgba(0, 0, 0, 0.05)",
-        "prism-card": "0 5px 20px 0 rgba(0, 0, 0, 0.10)",
-        "prism-text-overlay": "0 8px 16px 0 rgba(0, 0, 0, 0.30)",
+        "prism-btn-pressed": "inset 0 4px 0 0 rgba(34, 34, 34, 0.15)",
+        "prism-container": "0 10px 30px 0 rgba(34, 34, 34, 0.05)",
+        "prism-card": "0 5px 20px 0 rgba(34, 34, 34, 0.10)",
+        "prism-text-overlay": "0 8px 16px 0 rgba(34, 34, 34, 0.30)",
         // Deprecated — use btn-pressed / card instead
-        top4px: "inset 0 4px 0 0 rgba(0, 0, 0, 0.15)",
-        top2px: "inset 0 2px 0 0 rgba(0, 0, 0, 0.15)",
-        floating: "0 5px 20px 0 rgba(0, 0, 0, 0.10)",
+        top4px: "inset 0 4px 0 0 rgba(34, 34, 34, 0.15)",
+        top2px: "inset 0 2px 0 0 rgba(34, 34, 34, 0.15)",
+        floating: "0 5px 20px 0 rgba(34, 34, 34, 0.10)",
       },
       spacing: {
         "1px": "1px",

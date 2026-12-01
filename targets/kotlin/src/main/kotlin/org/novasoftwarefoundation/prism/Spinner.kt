@@ -47,7 +47,10 @@ public class PrismSpinnerLooks(
         var root = PrismLook()
         root += PrismLook(size = 24.dp, rotation = PrismMotion(1000, PrismEasing.Linear))
         if (progress != null) {
-            root += PrismLook(stroke = PrismStroke.Fraction(0.16f), track = Prism.Colors.grey4)
+            root += PrismLook(
+                stroke = PrismStroke.Fraction(0.16f),
+                track = Prism.Colors.surfaceContainerHigh,
+            )
         }
         if (size == PrismSpinnerSize.Size16) {
             root += PrismLook(size = 16.dp)
@@ -62,10 +65,10 @@ public class PrismSpinnerLooks(
             root += PrismLook(foreground = Prism.Colors.primary)
         }
         if (variant == PrismSpinnerVariant.Inverse) {
-            root += PrismLook(foreground = Prism.Colors.white)
+            root += PrismLook(foreground = Prism.Colors.onAccent)
         }
         if (variant == PrismSpinnerVariant.Inverse && progress != null) {
-            root += PrismLook(track = Prism.Colors.white.copy(alpha = 0.2f))
+            root += PrismLook(track = Prism.Colors.onAccent.copy(alpha = 0.2f))
         }
         this.root = root
     }

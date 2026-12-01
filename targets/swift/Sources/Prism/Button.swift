@@ -40,7 +40,7 @@ public struct PrismButtonLooks: Sendable, Hashable {
             transition: PrismMotion(duration: 0.15, easing: .easeInOut)))
         if variant == .primary {
             root.apply(PrismLook(
-                background: Prism.Colors.primary, foreground: Prism.Colors.white,
+                background: Prism.Colors.primary, foreground: Prism.Colors.onAccent,
                 padding: .init(top: 15, leading: 16, bottom: 15, trailing: 16)))
         }
         if variant == .secondary {
@@ -51,7 +51,7 @@ public struct PrismButtonLooks: Sendable, Hashable {
         }
         if variant == .plain {
             root.apply(PrismLook(
-                background: Color.clear, foreground: Prism.Colors.grey1,
+                background: Color.clear, foreground: Prism.Colors.onSurface,
                 padding: .init(top: 4, leading: 0, bottom: 4, trailing: 0)))
         }
         if variant == .link {
@@ -67,7 +67,7 @@ public struct PrismButtonLooks: Sendable, Hashable {
         }
         if variant == .soft {
             root.apply(PrismLook(
-                background: Prism.Colors.primarylight, foreground: Prism.Colors.primary,
+                background: Prism.Colors.primaryContainer, foreground: Prism.Colors.primary,
                 padding: .init(top: 15, leading: 16, bottom: 15, trailing: 16)))
         }
         if variant == .icon {
@@ -95,7 +95,7 @@ public struct PrismButtonLooks: Sendable, Hashable {
         if variant == .secondary && pressed {
             root.apply(PrismLook(
                 padding: .init(top: 14, bottom: 12),
-                shadow: PrismShadow(color: Prism.Colors.black.opacity(0.15), y: 2, inset: true)))
+                shadow: PrismShadow(color: Prism.Colors.shadow.opacity(0.15), y: 2, inset: true)))
         }
         if variant == .secondary && disabled {
             root.apply(PrismLook(opacity: 0.5))
@@ -130,7 +130,8 @@ public struct PrismButtonLooks: Sendable, Hashable {
             root.apply(PrismLook(opacity: 0.8))
         }
         if variant == .primary && tone == .success {
-            root.apply(PrismLook(background: Prism.Colors.success, foreground: Prism.Colors.white))
+            root.apply(PrismLook(
+                background: Prism.Colors.success, foreground: Prism.Colors.onAccent))
         }
         if variant == .secondary && tone == .success {
             root.apply(PrismLook(
@@ -147,10 +148,11 @@ public struct PrismButtonLooks: Sendable, Hashable {
         }
         if variant == .soft && tone == .success {
             root.apply(PrismLook(
-                background: Prism.Colors.successlight, foreground: Prism.Colors.success))
+                background: Prism.Colors.successContainer, foreground: Prism.Colors.success))
         }
         if variant == .primary && tone == .warning {
-            root.apply(PrismLook(background: Prism.Colors.warning, foreground: Prism.Colors.white))
+            root.apply(PrismLook(
+                background: Prism.Colors.warning, foreground: Prism.Colors.onAccent))
         }
         if variant == .secondary && tone == .warning {
             root.apply(PrismLook(
@@ -167,10 +169,10 @@ public struct PrismButtonLooks: Sendable, Hashable {
         }
         if variant == .soft && tone == .warning {
             root.apply(PrismLook(
-                background: Prism.Colors.warninglight, foreground: Prism.Colors.warning))
+                background: Prism.Colors.warningContainer, foreground: Prism.Colors.warning))
         }
         if variant == .primary && tone == .danger {
-            root.apply(PrismLook(background: Prism.Colors.error, foreground: Prism.Colors.white))
+            root.apply(PrismLook(background: Prism.Colors.error, foreground: Prism.Colors.onAccent))
         }
         if variant == .secondary && tone == .danger {
             root.apply(PrismLook(foreground: Prism.Colors.error, borderColor: Prism.Colors.error))
@@ -186,38 +188,41 @@ public struct PrismButtonLooks: Sendable, Hashable {
         }
         if variant == .soft && tone == .danger {
             root.apply(PrismLook(
-                background: Prism.Colors.errorlight, foreground: Prism.Colors.error))
+                background: Prism.Colors.errorContainer, foreground: Prism.Colors.error))
         }
         if variant == .primary && tone == .neutral {
-            root.apply(PrismLook(background: Prism.Colors.grey1, foreground: Prism.Colors.white))
+            root.apply(PrismLook(
+                background: Prism.Colors.onSurface, foreground: Prism.Colors.onAccent))
         }
         if variant == .secondary && tone == .neutral {
-            root.apply(PrismLook(foreground: Prism.Colors.grey1, borderColor: Prism.Colors.grey1))
+            root.apply(PrismLook(
+                foreground: Prism.Colors.onSurface, borderColor: Prism.Colors.onSurface))
         }
         if variant == .plain && tone == .neutral {
-            root.apply(PrismLook(foreground: Prism.Colors.grey1))
+            root.apply(PrismLook(foreground: Prism.Colors.onSurface))
         }
         if variant == .link && tone == .neutral {
-            root.apply(PrismLook(foreground: Prism.Colors.grey1))
+            root.apply(PrismLook(foreground: Prism.Colors.onSurface))
         }
         if variant == .text && tone == .neutral {
-            root.apply(PrismLook(foreground: Prism.Colors.grey1))
+            root.apply(PrismLook(foreground: Prism.Colors.onSurface))
         }
         if variant == .primary && tone == .highlight {
-            root.apply(PrismLook(background: Prism.Colors.tertiary, foreground: Prism.Colors.grey1))
+            root.apply(PrismLook(
+                background: Prism.Colors.secondary, foreground: Prism.Colors.onSecondary))
         }
         if variant == .secondary && tone == .highlight {
             root.apply(PrismLook(
-                foreground: Prism.Colors.tertiary, borderColor: Prism.Colors.tertiary))
+                foreground: Prism.Colors.secondary, borderColor: Prism.Colors.secondary))
         }
         if variant == .plain && tone == .highlight {
-            root.apply(PrismLook(foreground: Prism.Colors.tertiary))
+            root.apply(PrismLook(foreground: Prism.Colors.secondary))
         }
         if variant == .link && tone == .highlight {
-            root.apply(PrismLook(foreground: Prism.Colors.tertiary))
+            root.apply(PrismLook(foreground: Prism.Colors.secondary))
         }
         if variant == .text && tone == .highlight {
-            root.apply(PrismLook(foreground: Prism.Colors.tertiary))
+            root.apply(PrismLook(foreground: Prism.Colors.secondary))
         }
         if size == .small {
             icon.apply(PrismLook(size: 16))

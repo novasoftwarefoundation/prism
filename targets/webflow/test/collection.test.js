@@ -290,7 +290,7 @@ test("Prism's tokens.json: the site's hand copy is updated by name, and every ot
     new Set(["Webflow has no typography variable", "Webflow has no shadow variable"]),
   );
 
-  const handCopy = ["primary", "secondary", "tertiary", "Grey 1", "grey-2", "grey 3", "Grey4", "grey 5", "grey 6"];
+  const handCopy = ["Grey 13", "grey-63", "grey 82", "Grey94", "grey 97", "grey 98", "primary", "secondary", "tertiary"];
   const collection = new Collection(
     "Base collection",
     handCopy.map((name) => ["Color", name, "#000000"]),
@@ -300,7 +300,7 @@ test("Prism's tokens.json: the site's hand copy is updated by name, and every ot
   const updated = changes.filter(({ action }) => action === "update").map(({ name }) => name);
   assert.deepEqual(updated, handCopy);
   assert.equal(collection.variables.length, variables.length, "one variable per token Webflow can hold");
-  assert.equal(collection.variable("Grey 1").value, prismTokens.color.grey1.$value.hex);
+  assert.equal(collection.variable("Grey 13").value, prismTokens.color["grey-13"].$value.hex);
 });
 
 // A font family variable holds one font's name, as tokens.json's $value gives it: for the

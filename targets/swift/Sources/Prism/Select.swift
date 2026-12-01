@@ -24,8 +24,8 @@ public struct PrismSelectLooks: Sendable, Hashable {
         selected: Bool = false
     ) {
         field.apply(PrismLook(
-            background: Prism.Colors.white, foreground: Prism.Colors.grey1, borderWidth: 2,
-            borderColor: Prism.Colors.grey3, radius: Prism.Radii.default,
+            background: Prism.Colors.surface, foreground: Prism.Colors.onSurface, borderWidth: 2,
+            borderColor: Prism.Colors.outline, radius: Prism.Radii.default,
             padding: .init(leading: 12, trailing: 40), height: 44,
             typography: Prism.Typography.body))
         if invalid {
@@ -33,12 +33,12 @@ public struct PrismSelectLooks: Sendable, Hashable {
         }
         icon.apply(PrismLook(inset: .init(trailing: 12)))
         listbox.apply(PrismLook(
-            background: Prism.Colors.white, radius: Prism.Radii.default,
+            background: Prism.Colors.surfaceBright, radius: Prism.Radii.default,
             padding: .init(top: 16, leading: 0, bottom: 16, trailing: 0),
             inset: .init(top: 48, leading: 0), maxHeight: Prism.MaxHeights.dropdown,
             shadow: Prism.Shadows.prismCard))
         option.apply(PrismLook(
-            foreground: Prism.Colors.grey1,
+            foreground: Prism.Colors.onSurface,
             padding: .init(top: 0, leading: 32, bottom: 0, trailing: 32), height: 40,
             typography: Prism.Typography.button,
             transition: PrismMotion(duration: 0.1, easing: .easeInOut)))
@@ -49,16 +49,17 @@ public struct PrismSelectLooks: Sendable, Hashable {
             field.apply(PrismLook(borderColor: Prism.Colors.primary))
         }
         if disabled {
-            field.apply(PrismLook(background: Prism.Colors.grey5, foreground: Prism.Colors.grey3))
+            field.apply(PrismLook(
+                background: Prism.Colors.surfaceContainer, foreground: Prism.Colors.outline))
         }
         if hovered {
-            option.apply(PrismLook(background: Prism.Colors.grey5))
+            option.apply(PrismLook(background: Prism.Colors.surfaceContainer))
         }
         if focused && invalid {
             field.apply(PrismLook(borderColor: Prism.Colors.warning))
         }
         if variant == .inverse && focused {
-            field.apply(PrismLook(borderColor: Prism.Colors.tertiary))
+            field.apply(PrismLook(borderColor: Prism.Colors.secondary))
         }
         if variant == .inverse && focused && invalid {
             field.apply(PrismLook(borderColor: Prism.Colors.warning))

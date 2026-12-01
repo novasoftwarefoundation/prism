@@ -56,11 +56,11 @@ public class PrismTextAreaLooks(
     init {
         var root = PrismLook()
         root += PrismLook(
-            background = Prism.Colors.white,
-            foreground = Prism.Colors.grey1,
-            placeholder = Prism.Colors.grey2,
+            background = Prism.Colors.surface,
+            foreground = Prism.Colors.onSurface,
+            placeholder = Prism.Colors.onSurfaceVariant,
             borderWidth = 2.dp,
-            borderColor = Prism.Colors.grey3,
+            borderColor = Prism.Colors.outline,
             radius = Prism.Radii.default,
             padding = PrismInsets(top = 8.dp, start = 12.dp, bottom = 8.dp, end = 12.dp),
             typography = Prism.Typography.body,
@@ -78,10 +78,13 @@ public class PrismTextAreaLooks(
             root += PrismLook(borderColor = Prism.Colors.primary)
         }
         if (disabled) {
-            root += PrismLook(background = Prism.Colors.grey5, foreground = Prism.Colors.grey3)
+            root += PrismLook(
+                background = Prism.Colors.surfaceContainer,
+                foreground = Prism.Colors.outline,
+            )
         }
         if (variant == PrismTextAreaVariant.Inverse && focused) {
-            root += PrismLook(borderColor = Prism.Colors.tertiary)
+            root += PrismLook(borderColor = Prism.Colors.secondary)
         }
         if (focused && invalid) {
             root += PrismLook(borderColor = Prism.Colors.warning)

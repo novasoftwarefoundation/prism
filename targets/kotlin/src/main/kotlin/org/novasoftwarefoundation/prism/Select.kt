@@ -59,10 +59,10 @@ public class PrismSelectLooks(
         var listbox = PrismLook()
         var option = PrismLook()
         field += PrismLook(
-            background = Prism.Colors.white,
-            foreground = Prism.Colors.grey1,
+            background = Prism.Colors.surface,
+            foreground = Prism.Colors.onSurface,
             borderWidth = 2.dp,
-            borderColor = Prism.Colors.grey3,
+            borderColor = Prism.Colors.outline,
             radius = Prism.Radii.default,
             padding = PrismInsets(start = 12.dp, end = 40.dp),
             height = 44.dp,
@@ -73,7 +73,7 @@ public class PrismSelectLooks(
         }
         icon += PrismLook(inset = PrismInsets(end = 12.dp))
         listbox += PrismLook(
-            background = Prism.Colors.white,
+            background = Prism.Colors.surfaceBright,
             radius = Prism.Radii.default,
             padding = PrismInsets(top = 16.dp, start = 0.dp, bottom = 16.dp, end = 0.dp),
             inset = PrismInsets(top = 48.dp, start = 0.dp),
@@ -81,7 +81,7 @@ public class PrismSelectLooks(
             shadow = Prism.Shadows.prismCard,
         )
         option += PrismLook(
-            foreground = Prism.Colors.grey1,
+            foreground = Prism.Colors.onSurface,
             padding = PrismInsets(top = 0.dp, start = 32.dp, bottom = 0.dp, end = 32.dp),
             height = 40.dp,
             typography = Prism.Typography.button,
@@ -94,16 +94,19 @@ public class PrismSelectLooks(
             field += PrismLook(borderColor = Prism.Colors.primary)
         }
         if (disabled) {
-            field += PrismLook(background = Prism.Colors.grey5, foreground = Prism.Colors.grey3)
+            field += PrismLook(
+                background = Prism.Colors.surfaceContainer,
+                foreground = Prism.Colors.outline,
+            )
         }
         if (hovered) {
-            option += PrismLook(background = Prism.Colors.grey5)
+            option += PrismLook(background = Prism.Colors.surfaceContainer)
         }
         if (focused && invalid) {
             field += PrismLook(borderColor = Prism.Colors.warning)
         }
         if (variant == PrismSelectVariant.Inverse && focused) {
-            field += PrismLook(borderColor = Prism.Colors.tertiary)
+            field += PrismLook(borderColor = Prism.Colors.secondary)
         }
         if (variant == PrismSelectVariant.Inverse && focused && invalid) {
             field += PrismLook(borderColor = Prism.Colors.warning)

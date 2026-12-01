@@ -11,53 +11,103 @@ import androidx.compose.ui.unit.sp
 public object Prism {
     /** The colors. */
     public object Colors {
-        // Brand colors
-        public val primary: Color = Color(0xFF4272EF)
-        public val primarylight: Color = Color(0xFFE3EAFD)
-        public val secondary: Color = Color(0xFFFF5E5E)
-        public val tertiary: Color = Color(0xFFFFCF60)
+        // Palette
+        public val blue30: Color = Color(0xFF003DA9)
+        public val blue51: Color = Color(0xFF4272EF)
+        public val blue75: Color = Color(0xFFA0B6FF)
+        public val blue93: Color = Color(0xFFE3EAFD)
+        public val gold30: Color = Color(0xFF5B4300)
+        public val gold85: Color = Color(0xFFFFCF60)
+        public val gold94: Color = Color(0xFFFFECC9)
+        public val coral25: Color = Color(0xFF7D0012)
+        public val coral62: Color = Color(0xFFFF5E5E)
+        public val coral70: Color = Color(0xFFFF8984)
+        public val coral94: Color = Color(0xFFFFE9E7)
+        public val green30: Color = Color(0xFF1E5200)
+        public val green67: Color = Color(0xFF52BA12)
+        public val green75: Color = Color(0xFF67D02E)
+        public val green98: Color = Color(0xFFEBFFDF)
+        public val orange30: Color = Color(0xFF6C3A00)
+        public val orange68: Color = Color(0xFFF28D15)
+        public val orange75: Color = Color(0xFFFFA44A)
+        public val orange95: Color = Color(0xFFFFEFDC)
+        public val red30: Color = Color(0xFF930008)
+        public val red47: Color = Color(0xFFDB1E1E)
+        public val red80: Color = Color(0xFFFFB4AA)
+        public val red95: Color = Color(0xFFFFECEC)
+        public val grey13: Color = Color(0xFF222222)
+        public val grey15: Color = Color(0xFF262626)
+        public val grey17: Color = Color(0xFF2A2A2A)
+        public val grey20: Color = Color(0xFF303030)
+        public val grey24: Color = Color(0xFF393939)
+        public val grey43: Color = Color(0xFF666666)
+        public val grey47: Color = Color(0xFF6F6F6F)
+        public val grey63: Color = Color(0xFF999999)
+        public val grey80: Color = Color(0xFFC6C6C6)
+        public val grey82: Color = Color(0xFFCCCCCC)
+        public val grey90: Color = Color(0xFFE2E2E2)
+        public val grey94: Color = Color(0xFFEEEEEE)
+        public val grey97: Color = Color(0xFFF6F6F6)
+        public val grey98: Color = Color(0xFFFAFAFA)
+        public val grey100: Color = Color(0xFFFFFFFF)
 
-        // Status colors
-        public val success: Color = Color(0xFF52BA12)
-        public val successlight: Color = Color(0xFFEBFFDF)
-        public val warning: Color = Color(0xFFF28D15)
-        public val warninglight: Color = Color(0xFFFFEFDC)
-        public val error: Color = Color(0xFFDB1E1E)
-        public val errorlight: Color = Color(0xFFFFECEC)
-        public val delete: Color = error
-        public val deletelight: Color = errorlight
+        // Roles: Accents
+        public val primary: Color = blue51
+        public val secondary: Color = gold85
+        public val tertiary: Color = coral62
+        public val success: Color = green67
+        public val warning: Color = orange68
+        public val error: Color = red47
 
-        // Neutral colors
-        public val black: Color = Color(0xFF000000)
-        public val grey1: Color = Color(0xFF222222)
-        public val grey2: Color = Color(0xFF999999)
-        public val grey3: Color = Color(0xFFCCCCCC)
-        public val grey4: Color = Color(0xFFEEEEEE)
-        public val grey5: Color = Color(0xFFF6F6F6)
-        public val grey6: Color = Color(0xFFFAFAFA)
-        public val white: Color = Color(0xFFFFFFFF)
+        // Roles: On accents
+        public val onAccent: Color = grey100
+        public val onSecondary: Color = grey13
+
+        // Roles: Containers
+        public val primaryContainer: Color = blue93
+        public val secondaryContainer: Color = gold94
+        public val tertiaryContainer: Color = coral94
+        public val successContainer: Color = green98
+        public val warningContainer: Color = orange95
+        public val errorContainer: Color = red95
+
+        // Roles: Surfaces
+        public val surface: Color = grey100
+        public val surfaceContainerLow: Color = grey98
+        public val surfaceContainer: Color = grey97
+        public val surfaceContainerHigh: Color = grey94
+        public val surfaceBright: Color = grey100
+
+        // Roles: Text and lines
+        public val onSurface: Color = grey13
+        public val onSurfaceVariant: Color = grey63
+        public val outline: Color = grey82
+
+        // Roles: Other
+        public val neutral: Color = grey43
+        public val shadow: Color = grey13
     }
 
     /** The shadows. */
     public object Shadows {
         // Nova effect styles
         public val prismBtnPressed: PrismShadow = PrismShadow(
-            color = Prism.Colors.black.copy(alpha = 0.15f),
+            color = Prism.Colors.shadow.copy(alpha = 0.15f),
             y = 4.dp,
             inset = true,
         )
         public val prismContainer: PrismShadow = PrismShadow(
-            color = Prism.Colors.black.copy(alpha = 0.05f),
+            color = Prism.Colors.shadow.copy(alpha = 0.05f),
             y = 10.dp,
             blur = 30.dp,
         )
         public val prismCard: PrismShadow = PrismShadow(
-            color = Prism.Colors.black.copy(alpha = 0.1f),
+            color = Prism.Colors.shadow.copy(alpha = 0.1f),
             y = 5.dp,
             blur = 20.dp,
         )
         public val prismTextOverlay: PrismShadow = PrismShadow(
-            color = Prism.Colors.black.copy(alpha = 0.3f),
+            color = Prism.Colors.shadow.copy(alpha = 0.3f),
             y = 8.dp,
             blur = 16.dp,
         )
@@ -67,7 +117,7 @@ public object Prism {
         public val top4px: PrismShadow = prismBtnPressed
         @Deprecated("A deprecated shadow of the design.")
         public val top2px: PrismShadow = PrismShadow(
-            color = Prism.Colors.black.copy(alpha = 0.15f),
+            color = Prism.Colors.shadow.copy(alpha = 0.15f),
             y = 2.dp,
             inset = true,
         )
@@ -78,17 +128,17 @@ public object Prism {
     /** The text shadows. */
     public object TextShadows {
         public val default: PrismShadow = PrismShadow(
-            color = Prism.Colors.black.copy(alpha = 0.3f),
+            color = Prism.Colors.shadow.copy(alpha = 0.3f),
             y = 2.dp,
             blur = 4.dp,
         )
         public val md: PrismShadow = PrismShadow(
-            color = Prism.Colors.black.copy(alpha = 0.3f),
+            color = Prism.Colors.shadow.copy(alpha = 0.3f),
             y = 4.dp,
             blur = 8.dp,
         )
         public val lg: PrismShadow = PrismShadow(
-            color = Prism.Colors.black.copy(alpha = 0.3f),
+            color = Prism.Colors.shadow.copy(alpha = 0.3f),
             y = 8.dp,
             blur = 16.dp,
         )

@@ -23,9 +23,9 @@ public struct PrismTextAreaLooks: Sendable, Hashable {
         invalid: Bool = false
     ) {
         root.apply(PrismLook(
-            background: Prism.Colors.white, foreground: Prism.Colors.grey1,
-            placeholder: Prism.Colors.grey2, borderWidth: 2, borderColor: Prism.Colors.grey3,
-            radius: Prism.Radii.default,
+            background: Prism.Colors.surface, foreground: Prism.Colors.onSurface,
+            placeholder: Prism.Colors.onSurfaceVariant, borderWidth: 2,
+            borderColor: Prism.Colors.outline, radius: Prism.Radii.default,
             padding: .init(top: 8, leading: 12, bottom: 8, trailing: 12),
             typography: Prism.Typography.body,
             transition: PrismMotion(duration: 0.15, easing: .easeInOut)))
@@ -39,10 +39,11 @@ public struct PrismTextAreaLooks: Sendable, Hashable {
             root.apply(PrismLook(borderColor: Prism.Colors.primary))
         }
         if disabled {
-            root.apply(PrismLook(background: Prism.Colors.grey5, foreground: Prism.Colors.grey3))
+            root.apply(PrismLook(
+                background: Prism.Colors.surfaceContainer, foreground: Prism.Colors.outline))
         }
         if variant == .inverse && focused {
-            root.apply(PrismLook(borderColor: Prism.Colors.tertiary))
+            root.apply(PrismLook(borderColor: Prism.Colors.secondary))
         }
         if focused && invalid {
             root.apply(PrismLook(borderColor: Prism.Colors.warning))
