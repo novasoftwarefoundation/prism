@@ -123,6 +123,11 @@
   padding-bottom: 0;
 }
 
+/* Text button with icon */
+.prism-button--text.prism-button--with-icon {
+  gap: 8px;
+}
+
 /* Soft button - the tone's light color as its background */
 .prism-button--soft {
   background-color: #e3eafd;

@@ -115,6 +115,9 @@ public struct PrismButtonLooks: Sendable, Hashable {
         if variant == .text && pressed {
             root.apply(PrismLook(padding: .init(top: 2, bottom: 0)))
         }
+        if variant == .text && withIcon {
+            root.apply(PrismLook(gap: 8))
+        }
         if variant == .soft && pressed {
             root.apply(PrismLook(
                 padding: .init(top: 16, bottom: 14), shadow: Prism.Shadows.prismBtnPressed))
