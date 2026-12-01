@@ -20,13 +20,17 @@ public struct PrismStepIndicatorLooks: Sendable, Hashable {
                 family: Prism.Families.text, emphasis: .strong, italic: false, size: 12,
                 lineHeight: 12, textStyle: .caption)))
         if status == .incomplete {
-            root.apply(PrismLook(background: Prism.Colors.grey4, foreground: Prism.Colors.grey2))
+            root.apply(PrismLook(
+                background: Prism.Colors.surfaceContainerHigh,
+                foreground: Prism.Colors.onSurfaceVariant))
         }
         if status == .current {
-            root.apply(PrismLook(background: Prism.Colors.primary, foreground: Prism.Colors.white))
+            root.apply(PrismLook(
+                background: Prism.Colors.primary, foreground: Prism.Colors.onAccent))
         }
         if status == .complete {
-            root.apply(PrismLook(background: Prism.Colors.success, foreground: Prism.Colors.white))
+            root.apply(PrismLook(
+                background: Prism.Colors.success, foreground: Prism.Colors.onAccent))
         }
     }
 }

@@ -56,6 +56,57 @@ defmodule Prism.Generator.WebTest do
     assert ".font-heading" in added
   end
 
+  # A color with a dark value is a role: the web reads it through a custom property that
+  # base.css sets light on the root and dark in dark mode, by the system or by
+  # <html data-theme>. A color without one stays a value.
+  test "roles: custom properties, light and dark, read by the preset, its shadows and dark:" do
+    [{module, _}] =
+      Code.compile_string("""
+      defmodule Prism.Generator.WebTest.Modes do
+        use Prism.Generator.Schema
+        web prefix: "acme", fonts_url: "../fonts"
+        color :grey_10, "#1A1A1A"
+        color :grey_95, "#F2F2F2"
+        color :ink, :grey_10, dark: :grey_95
+        color :link, :ink
+        shadow :card, y: 5, blur: 20, color: {:ink, 0.1}
+      end
+      """)
+
+    files = bodies(Web.files(module.__schema__()))
+    base = files["css/base.css"]
+
+    assert base =~ ":root {\n  color-scheme: light;\n  --acme-ink: 26 26 26;\n}\n"
+
+    assert base =~
+             """
+             @media (prefers-color-scheme: dark) {
+               :root:not([data-theme="light"]) {
+                 color-scheme: dark;
+                 --acme-ink: 242 242 242;
+               }
+             }
+
+             :root[data-theme="dark"] {
+               color-scheme: dark;
+               --acme-ink: 242 242 242;
+             }
+             """
+
+    preset = files["tailwind.preset.js"]
+    assert preset =~ ~s("grey-10": "#1A1A1A",)
+    assert preset =~ ~s[ink: "rgb(var(--acme-ink) / <alpha-value>)",]
+    assert preset =~ ~s[link: "rgb(var(--acme-ink) / <alpha-value>)",]
+    assert preset =~ ~s[card: "0 5px 20px 0 rgb(var(--acme-ink) / 0.10)",]
+    assert preset =~ ~s[darkMode: [\n    "variant",]
+    assert preset =~ ~S{"&:where([data-theme=\"dark\"], [data-theme=\"dark\"] *)",}
+
+    # Without a role, neither the properties nor the preset's dark mode.
+    files = bodies(Web.files(Prism.Generator.TokensOnly.__schema__()))
+    refute files["css/base.css"] =~ "--only-"
+    refute files["tailwind.preset.js"] =~ "darkMode"
+  end
+
   test "without docs and line clamps the files have no comment blocks or clamp classes" do
     design = ExampleDesign.__schema__()
     web = %{design.web | preset_doc: nil, base_doc: nil, font_classes_doc: nil, line_clamps: 0}

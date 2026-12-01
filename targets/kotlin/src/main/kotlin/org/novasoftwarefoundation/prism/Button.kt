@@ -72,7 +72,7 @@ public class PrismButtonLooks(
         if (variant == PrismButtonVariant.Primary) {
             root += PrismLook(
                 background = Prism.Colors.primary,
-                foreground = Prism.Colors.white,
+                foreground = Prism.Colors.onAccent,
                 padding = PrismInsets(top = 15.dp, start = 16.dp, bottom = 15.dp, end = 16.dp),
             )
         }
@@ -88,7 +88,7 @@ public class PrismButtonLooks(
         if (variant == PrismButtonVariant.Plain) {
             root += PrismLook(
                 background = Color.Transparent,
-                foreground = Prism.Colors.grey1,
+                foreground = Prism.Colors.onSurface,
                 padding = PrismInsets(top = 4.dp, start = 0.dp, bottom = 4.dp, end = 0.dp),
             )
         }
@@ -109,7 +109,7 @@ public class PrismButtonLooks(
         }
         if (variant == PrismButtonVariant.Soft) {
             root += PrismLook(
-                background = Prism.Colors.primarylight,
+                background = Prism.Colors.primaryContainer,
                 foreground = Prism.Colors.primary,
                 padding = PrismInsets(top = 15.dp, start = 16.dp, bottom = 15.dp, end = 16.dp),
             )
@@ -146,7 +146,7 @@ public class PrismButtonLooks(
             root += PrismLook(
                 padding = PrismInsets(top = 14.dp, bottom = 12.dp),
                 shadow = PrismShadow(
-                    color = Prism.Colors.black.copy(alpha = 0.15f),
+                    color = Prism.Colors.shadow.copy(alpha = 0.15f),
                     y = 2.dp,
                     inset = true,
                 ),
@@ -189,7 +189,7 @@ public class PrismButtonLooks(
             root += PrismLook(opacity = 0.8f)
         }
         if (variant == PrismButtonVariant.Primary && tone == PrismButtonTone.Success) {
-            root += PrismLook(background = Prism.Colors.success, foreground = Prism.Colors.white)
+            root += PrismLook(background = Prism.Colors.success, foreground = Prism.Colors.onAccent)
         }
         if (variant == PrismButtonVariant.Secondary && tone == PrismButtonTone.Success) {
             root += PrismLook(foreground = Prism.Colors.success, borderColor = Prism.Colors.success)
@@ -205,12 +205,12 @@ public class PrismButtonLooks(
         }
         if (variant == PrismButtonVariant.Soft && tone == PrismButtonTone.Success) {
             root += PrismLook(
-                background = Prism.Colors.successlight,
+                background = Prism.Colors.successContainer,
                 foreground = Prism.Colors.success,
             )
         }
         if (variant == PrismButtonVariant.Primary && tone == PrismButtonTone.Warning) {
-            root += PrismLook(background = Prism.Colors.warning, foreground = Prism.Colors.white)
+            root += PrismLook(background = Prism.Colors.warning, foreground = Prism.Colors.onAccent)
         }
         if (variant == PrismButtonVariant.Secondary && tone == PrismButtonTone.Warning) {
             root += PrismLook(foreground = Prism.Colors.warning, borderColor = Prism.Colors.warning)
@@ -226,12 +226,12 @@ public class PrismButtonLooks(
         }
         if (variant == PrismButtonVariant.Soft && tone == PrismButtonTone.Warning) {
             root += PrismLook(
-                background = Prism.Colors.warninglight,
+                background = Prism.Colors.warningContainer,
                 foreground = Prism.Colors.warning,
             )
         }
         if (variant == PrismButtonVariant.Primary && tone == PrismButtonTone.Danger) {
-            root += PrismLook(background = Prism.Colors.error, foreground = Prism.Colors.white)
+            root += PrismLook(background = Prism.Colors.error, foreground = Prism.Colors.onAccent)
         }
         if (variant == PrismButtonVariant.Secondary && tone == PrismButtonTone.Danger) {
             root += PrismLook(foreground = Prism.Colors.error, borderColor = Prism.Colors.error)
@@ -246,40 +246,52 @@ public class PrismButtonLooks(
             root += PrismLook(foreground = Prism.Colors.error)
         }
         if (variant == PrismButtonVariant.Soft && tone == PrismButtonTone.Danger) {
-            root += PrismLook(background = Prism.Colors.errorlight, foreground = Prism.Colors.error)
+            root += PrismLook(
+                background = Prism.Colors.errorContainer,
+                foreground = Prism.Colors.error,
+            )
         }
         if (variant == PrismButtonVariant.Primary && tone == PrismButtonTone.Neutral) {
-            root += PrismLook(background = Prism.Colors.grey1, foreground = Prism.Colors.white)
+            root += PrismLook(
+                background = Prism.Colors.onSurface,
+                foreground = Prism.Colors.onAccent,
+            )
         }
         if (variant == PrismButtonVariant.Secondary && tone == PrismButtonTone.Neutral) {
-            root += PrismLook(foreground = Prism.Colors.grey1, borderColor = Prism.Colors.grey1)
+            root += PrismLook(
+                foreground = Prism.Colors.onSurface,
+                borderColor = Prism.Colors.onSurface,
+            )
         }
         if (variant == PrismButtonVariant.Plain && tone == PrismButtonTone.Neutral) {
-            root += PrismLook(foreground = Prism.Colors.grey1)
+            root += PrismLook(foreground = Prism.Colors.onSurface)
         }
         if (variant == PrismButtonVariant.Link && tone == PrismButtonTone.Neutral) {
-            root += PrismLook(foreground = Prism.Colors.grey1)
+            root += PrismLook(foreground = Prism.Colors.onSurface)
         }
         if (variant == PrismButtonVariant.Text && tone == PrismButtonTone.Neutral) {
-            root += PrismLook(foreground = Prism.Colors.grey1)
+            root += PrismLook(foreground = Prism.Colors.onSurface)
         }
         if (variant == PrismButtonVariant.Primary && tone == PrismButtonTone.Highlight) {
-            root += PrismLook(background = Prism.Colors.tertiary, foreground = Prism.Colors.grey1)
+            root += PrismLook(
+                background = Prism.Colors.secondary,
+                foreground = Prism.Colors.onSecondary,
+            )
         }
         if (variant == PrismButtonVariant.Secondary && tone == PrismButtonTone.Highlight) {
             root += PrismLook(
-                foreground = Prism.Colors.tertiary,
-                borderColor = Prism.Colors.tertiary,
+                foreground = Prism.Colors.secondary,
+                borderColor = Prism.Colors.secondary,
             )
         }
         if (variant == PrismButtonVariant.Plain && tone == PrismButtonTone.Highlight) {
-            root += PrismLook(foreground = Prism.Colors.tertiary)
+            root += PrismLook(foreground = Prism.Colors.secondary)
         }
         if (variant == PrismButtonVariant.Link && tone == PrismButtonTone.Highlight) {
-            root += PrismLook(foreground = Prism.Colors.tertiary)
+            root += PrismLook(foreground = Prism.Colors.secondary)
         }
         if (variant == PrismButtonVariant.Text && tone == PrismButtonTone.Highlight) {
-            root += PrismLook(foreground = Prism.Colors.tertiary)
+            root += PrismLook(foreground = Prism.Colors.secondary)
         }
         if (size == PrismButtonSize.Small) {
             icon += PrismLook(size = 16.dp)

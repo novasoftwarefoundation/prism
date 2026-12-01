@@ -54,7 +54,8 @@ defmodule Prism.Generator.Schema do
 
   - Every token is a map with `kind`, `name` (an atom) and `group` (its
     group's text or `nil`), in the order of the design, plus per kind:
-    - `:color`: `value` (`"#RRGGBB"` or the name of a color);
+    - `:color`: `value` (`"#RRGGBB"` or the name of a color), and `dark`
+      (the same) when given: its value in dark mode;
     - `:shadow`: `value` (a keyword list or the name of a shadow), and
       `deprecated` when given;
     - `:text_shadow`: `value` (a keyword list);
@@ -139,7 +140,7 @@ defmodule Prism.Generator.Schema do
 
   # The keys each kind of token has, after the macro has put its arguments in.
   @keys %{
-    color: [:value],
+    color: [:value, :dark],
     shadow: [:value, :deprecated],
     text_shadow: [:value],
     space: [:key, :value],
@@ -294,8 +295,12 @@ defmodule Prism.Generator.Schema do
     end
   end
 
-  @doc "A color: `\"#RRGGBB\"`, or the name of another color (an alias)."
-  defmacro color(name, value), do: token(:color, name, [value: value], [], __CALLER__)
+  @doc """
+  A color: `"#RRGGBB"`, or the name of another color (an alias). Option: `dark:`, its
+  value in dark mode, written the same way; a color without it is the same in both.
+  """
+  defmacro color(name, value, opts \\ []),
+    do: token(:color, name, [value: value], opts, __CALLER__)
 
   @doc """
   A box shadow: `[inset:, x:, y:, blur:, spread:, color: {color, alpha}]`, or
@@ -558,6 +563,11 @@ defmodule Prism.Generator.Schema do
     t |> Map.drop([:args, :opts]) |> Map.merge(args) |> Map.merge(Map.new(opts))
   end
 
+  defp check(%{kind: :color, dark: dark} = t, seen) do
+    with :ok <- check(%{t | value: dark} |> Map.delete(:dark), seen) |> dark_error(),
+         do: check(Map.delete(t, :dark), seen)
+  end
+
   defp check(%{kind: :color, name: :transparent}, _),
     do: {:error, "the name is taken: components write :transparent for no color"}
 
@@ -678,6 +688,9 @@ defmodule Prism.Generator.Schema do
       end
     end)
   end
+
+  defp dark_error({:error, message}), do: {:error, "dark: " <> message}
+  defp dark_error(:ok), do: :ok
 
   # The web names no system font but the monospaced one, `ui-monospace` and its stack.
   defp binding(:web, {:system, _}, _, false),

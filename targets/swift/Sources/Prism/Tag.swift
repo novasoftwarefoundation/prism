@@ -15,7 +15,7 @@ public struct PrismTagLooks: Sendable, Hashable {
     public init(
         tone: PrismTagTone = .accent
     ) {
-        root.apply(PrismLook(background: Prism.Colors.white, radius: Prism.Radii.default))
+        root.apply(PrismLook(background: Prism.Colors.surface, radius: Prism.Radii.default))
         label.apply(PrismLook(
             radius: Prism.Radii.default,
             padding: .init(top: 6, leading: 12, bottom: 6, trailing: 12),
@@ -40,7 +40,8 @@ public struct PrismTagLooks: Sendable, Hashable {
         }
         if tone == .neutral {
             label.apply(PrismLook(
-                background: Prism.Colors.grey2.opacity(0.2), foreground: Color(prismHex: 0x666666)))
+                background: Prism.Colors.onSurfaceVariant.opacity(0.2),
+                foreground: Prism.Colors.neutral))
         }
     }
 }

@@ -10,11 +10,11 @@ public struct PrismCheckboxLooks: Sendable, Hashable {
         checked: Bool = false
     ) {
         root.apply(PrismLook(
-            borderWidth: 2, borderColor: Prism.Colors.grey3, radius: .points(4), size: 20,
+            borderWidth: 2, borderColor: Prism.Colors.outline, radius: .points(4), size: 20,
             transition: PrismMotion(duration: 0.15, easing: .easeInOut)))
         if checked {
             root.apply(PrismLook(
-                background: Prism.Colors.primary, foreground: Prism.Colors.white,
+                background: Prism.Colors.primary, foreground: Prism.Colors.onAccent,
                 borderColor: Prism.Colors.primary))
         }
         if disabled {

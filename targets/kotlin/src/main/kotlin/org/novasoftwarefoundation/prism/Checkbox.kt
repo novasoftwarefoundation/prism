@@ -34,7 +34,7 @@ public class PrismCheckboxLooks(
         var root = PrismLook()
         root += PrismLook(
             borderWidth = 2.dp,
-            borderColor = Prism.Colors.grey3,
+            borderColor = Prism.Colors.outline,
             radius = PrismRadius.Fixed(4.dp),
             size = 20.dp,
             transition = PrismMotion(150, PrismEasing.EaseInOut),
@@ -42,7 +42,7 @@ public class PrismCheckboxLooks(
         if (checked) {
             root += PrismLook(
                 background = Prism.Colors.primary,
-                foreground = Prism.Colors.white,
+                foreground = Prism.Colors.onAccent,
                 borderColor = Prism.Colors.primary,
             )
         }

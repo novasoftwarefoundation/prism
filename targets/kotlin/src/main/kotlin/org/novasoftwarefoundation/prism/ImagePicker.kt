@@ -34,9 +34,9 @@ public class PrismImagePickerLooks(
         var preview = PrismLook()
         root += PrismLook(gap = 24.dp)
         preview += PrismLook(
-            background = Prism.Colors.grey4,
+            background = Prism.Colors.surfaceContainerHigh,
             borderWidth = 2.dp,
-            borderColor = Prism.Colors.grey4,
+            borderColor = Prism.Colors.surfaceContainerHigh,
             width = 120.dp,
             height = 90.dp,
         )

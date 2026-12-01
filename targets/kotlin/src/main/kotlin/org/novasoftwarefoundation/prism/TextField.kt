@@ -54,11 +54,11 @@ public class PrismTextFieldLooks(
         var root = PrismLook()
         var prefix = PrismLook()
         root += PrismLook(
-            background = Prism.Colors.white,
-            foreground = Prism.Colors.grey1,
-            placeholder = Prism.Colors.grey2,
+            background = Prism.Colors.surface,
+            foreground = Prism.Colors.onSurface,
+            placeholder = Prism.Colors.onSurfaceVariant,
             borderWidth = 2.dp,
-            borderColor = Prism.Colors.grey3,
+            borderColor = Prism.Colors.outline,
             radius = Prism.Radii.default,
             padding = PrismInsets(start = 12.dp, end = 12.dp),
             height = 44.dp,
@@ -66,9 +66,9 @@ public class PrismTextFieldLooks(
             transition = PrismMotion(150, PrismEasing.EaseInOut),
         )
         prefix += PrismLook(
-            background = Prism.Colors.grey6,
+            background = Prism.Colors.surfaceContainerLow,
             borderWidth = 1.dp,
-            borderColor = Prism.Colors.grey3,
+            borderColor = Prism.Colors.outline,
             borderSides = PrismSides(end = true),
             padding = PrismInsets(start = 12.dp, end = 12.dp),
         )
@@ -79,10 +79,13 @@ public class PrismTextFieldLooks(
             root += PrismLook(borderColor = Prism.Colors.primary)
         }
         if (disabled) {
-            root += PrismLook(background = Prism.Colors.grey5, foreground = Prism.Colors.grey3)
+            root += PrismLook(
+                background = Prism.Colors.surfaceContainer,
+                foreground = Prism.Colors.outline,
+            )
         }
         if (variant == PrismTextFieldVariant.Inverse && focused) {
-            root += PrismLook(borderColor = Prism.Colors.tertiary)
+            root += PrismLook(borderColor = Prism.Colors.secondary)
         }
         if (focused && invalid) {
             root += PrismLook(borderColor = Prism.Colors.warning)

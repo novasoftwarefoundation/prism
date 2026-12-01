@@ -54,7 +54,7 @@ public class PrismFieldLooks(
         var label = PrismLook()
         var errorMessage = PrismLook()
         label += PrismLook(
-            foreground = Prism.Colors.grey1,
+            foreground = Prism.Colors.onSurface,
             margin = PrismInsets(bottom = 8.dp),
             typography = Prism.Typography.title6,
         )
@@ -70,7 +70,7 @@ public class PrismFieldLooks(
             label += PrismLook(foreground = Prism.Colors.primary)
         }
         if (variant == PrismFieldVariant.Inverse && focused) {
-            label += PrismLook(foreground = Prism.Colors.tertiary)
+            label += PrismLook(foreground = Prism.Colors.secondary)
         }
         if (focused && invalid) {
             label += PrismLook(foreground = Prism.Colors.warning)

@@ -17,8 +17,8 @@ public struct PrismImagePickerLooks: Sendable, Hashable {
     ) {
         root.apply(PrismLook(gap: 24))
         preview.apply(PrismLook(
-            background: Prism.Colors.grey4, borderWidth: 2, borderColor: Prism.Colors.grey4,
-            width: 120, height: 90))
+            background: Prism.Colors.surfaceContainerHigh, borderWidth: 2,
+            borderColor: Prism.Colors.surfaceContainerHigh, width: 120, height: 90))
         if shape == .round {
             preview.apply(PrismLook(radius: Prism.Radii.full, height: 120))
         }

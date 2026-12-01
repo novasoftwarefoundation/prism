@@ -19,7 +19,7 @@ public struct PrismFieldLooks: Sendable, Hashable {
         invalid: Bool = false
     ) {
         label.apply(PrismLook(
-            foreground: Prism.Colors.grey1, margin: .init(bottom: 8),
+            foreground: Prism.Colors.onSurface, margin: .init(bottom: 8),
             typography: Prism.Typography.title6))
         errorMessage.apply(PrismLook(
             foreground: Prism.Colors.warning, margin: .init(top: 4),
@@ -31,7 +31,7 @@ public struct PrismFieldLooks: Sendable, Hashable {
             label.apply(PrismLook(foreground: Prism.Colors.primary))
         }
         if variant == .inverse && focused {
-            label.apply(PrismLook(foreground: Prism.Colors.tertiary))
+            label.apply(PrismLook(foreground: Prism.Colors.secondary))
         }
         if focused && invalid {
             label.apply(PrismLook(foreground: Prism.Colors.warning))

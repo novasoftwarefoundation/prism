@@ -38,14 +38,14 @@ public class PrismRadioLooks(
         root += PrismLook(gap = 18.dp)
         control += PrismLook(
             outlineWidth = 2.dp,
-            outlineColor = Prism.Colors.grey3,
+            outlineColor = Prism.Colors.outline,
             outlineOffset = 4.dp,
             radius = Prism.Radii.full,
             size = 12.dp,
             transition = PrismMotion(150, PrismEasing.EaseInOut),
         )
         label += PrismLook(
-            foreground = Prism.Colors.grey1,
+            foreground = Prism.Colors.onSurface,
             margin = PrismInsets(top = 2.dp),
             typography = Prism.Typography.label,
         )

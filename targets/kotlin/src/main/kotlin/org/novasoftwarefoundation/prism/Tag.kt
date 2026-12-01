@@ -4,7 +4,6 @@ package org.novasoftwarefoundation.prism
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -29,7 +28,7 @@ public class PrismTagLooks(
     init {
         var root = PrismLook()
         var label = PrismLook()
-        root += PrismLook(background = Prism.Colors.white, radius = Prism.Radii.default)
+        root += PrismLook(background = Prism.Colors.surface, radius = Prism.Radii.default)
         label += PrismLook(
             radius = Prism.Radii.default,
             padding = PrismInsets(top = 6.dp, start = 12.dp, bottom = 6.dp, end = 12.dp),
@@ -67,8 +66,8 @@ public class PrismTagLooks(
         }
         if (tone == PrismTagTone.Neutral) {
             label += PrismLook(
-                background = Prism.Colors.grey2.copy(alpha = 0.2f),
-                foreground = Color(0xFF666666),
+                background = Prism.Colors.onSurfaceVariant.copy(alpha = 0.2f),
+                foreground = Prism.Colors.neutral,
             )
         }
         this.root = root

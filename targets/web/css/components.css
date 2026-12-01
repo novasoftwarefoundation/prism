@@ -31,15 +31,15 @@
 
 /* Primary button - filled background */
 .prism-button--primary {
-  background-color: #4272ef;
-  color: #ffffff;
+  background-color: rgb(var(--prism-primary));
+  color: rgb(var(--prism-on-accent));
   padding: 15px 16px;
 }
 
 .prism-button--primary:active {
   padding-top: 16px;
   padding-bottom: 14px;
-  box-shadow: inset 0 4px 0 0 rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 4px 0 0 rgb(var(--prism-shadow) / 0.15);
 }
 
 .prism-button--primary:disabled {
@@ -61,15 +61,15 @@
 /* Secondary button - outlined */
 .prism-button--secondary {
   background-color: transparent;
-  color: #4272ef;
-  border: 2px solid #4272ef;
+  color: rgb(var(--prism-primary));
+  border: 2px solid rgb(var(--prism-primary));
   padding: 13px 16px;
 }
 
 .prism-button--secondary:active {
   padding-top: 14px;
   padding-bottom: 12px;
-  box-shadow: inset 0 2px 0 0 rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 2px 0 0 rgb(var(--prism-shadow) / 0.15);
 }
 
 .prism-button--secondary:disabled {
@@ -85,7 +85,7 @@
 /* Plain button - text only, no background */
 .prism-button--plain {
   background-color: transparent;
-  color: #222222;
+  color: rgb(var(--prism-on-surface));
   padding: 4px 0;
 }
 
@@ -102,7 +102,7 @@
 /* Link button - looks like a text link */
 .prism-button--link {
   background-color: transparent;
-  color: #4272ef;
+  color: rgb(var(--prism-primary));
   text-decoration: underline;
   padding: 0;
   font-weight: 500;
@@ -114,7 +114,7 @@
 
 /* Text button - brand-colored text, minimal styling */
 .prism-button--text {
-  color: #4272ef;
+  color: rgb(var(--prism-primary));
   padding: 1px 0;
 }
 
@@ -125,15 +125,15 @@
 
 /* Soft button - the tone's light color as its background */
 .prism-button--soft {
-  background-color: #e3eafd;
-  color: #4272ef;
+  background-color: rgb(var(--prism-primary-container));
+  color: rgb(var(--prism-primary));
   padding: 15px 16px;
 }
 
 .prism-button--soft:active {
   padding-top: 16px;
   padding-bottom: 14px;
-  box-shadow: inset 0 4px 0 0 rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 4px 0 0 rgb(var(--prism-shadow) / 0.15);
 }
 
 .prism-button--soft:disabled {
@@ -190,128 +190,128 @@
 
 /* Tones */
 .prism-button--primary.prism-button--success {
-  background-color: #52ba12;
-  color: #ffffff;
+  background-color: rgb(var(--prism-success));
+  color: rgb(var(--prism-on-accent));
 }
 
 .prism-button--secondary.prism-button--success {
-  color: #52ba12;
-  border-color: #52ba12;
+  color: rgb(var(--prism-success));
+  border-color: rgb(var(--prism-success));
 }
 
 .prism-button--plain.prism-button--success {
-  color: #52ba12;
+  color: rgb(var(--prism-success));
 }
 
 .prism-button--link.prism-button--success {
-  color: #52ba12;
+  color: rgb(var(--prism-success));
 }
 
 .prism-button--text.prism-button--success {
-  color: #52ba12;
+  color: rgb(var(--prism-success));
 }
 
 .prism-button--soft.prism-button--success {
-  background-color: #ebffdf;
-  color: #52ba12;
+  background-color: rgb(var(--prism-success-container));
+  color: rgb(var(--prism-success));
 }
 
 .prism-button--primary.prism-button--warning {
-  background-color: #f28d15;
-  color: #ffffff;
+  background-color: rgb(var(--prism-warning));
+  color: rgb(var(--prism-on-accent));
 }
 
 .prism-button--secondary.prism-button--warning {
-  color: #f28d15;
-  border-color: #f28d15;
+  color: rgb(var(--prism-warning));
+  border-color: rgb(var(--prism-warning));
 }
 
 .prism-button--plain.prism-button--warning {
-  color: #f28d15;
+  color: rgb(var(--prism-warning));
 }
 
 .prism-button--link.prism-button--warning {
-  color: #f28d15;
+  color: rgb(var(--prism-warning));
 }
 
 .prism-button--text.prism-button--warning {
-  color: #f28d15;
+  color: rgb(var(--prism-warning));
 }
 
 .prism-button--soft.prism-button--warning {
-  background-color: #ffefdc;
-  color: #f28d15;
+  background-color: rgb(var(--prism-warning-container));
+  color: rgb(var(--prism-warning));
 }
 
 .prism-button--primary.prism-button--danger {
-  background-color: #db1e1e;
-  color: #ffffff;
+  background-color: rgb(var(--prism-error));
+  color: rgb(var(--prism-on-accent));
 }
 
 .prism-button--secondary.prism-button--danger {
-  color: #db1e1e;
-  border-color: #db1e1e;
+  color: rgb(var(--prism-error));
+  border-color: rgb(var(--prism-error));
 }
 
 .prism-button--plain.prism-button--danger {
-  color: #db1e1e;
+  color: rgb(var(--prism-error));
 }
 
 .prism-button--link.prism-button--danger {
-  color: #db1e1e;
+  color: rgb(var(--prism-error));
 }
 
 .prism-button--text.prism-button--danger {
-  color: #db1e1e;
+  color: rgb(var(--prism-error));
 }
 
 .prism-button--soft.prism-button--danger {
-  background-color: #ffecec;
-  color: #db1e1e;
+  background-color: rgb(var(--prism-error-container));
+  color: rgb(var(--prism-error));
 }
 
 .prism-button--primary.prism-button--neutral {
-  background-color: #222222;
-  color: #ffffff;
+  background-color: rgb(var(--prism-on-surface));
+  color: rgb(var(--prism-on-accent));
 }
 
 .prism-button--secondary.prism-button--neutral {
-  color: #222222;
-  border-color: #222222;
+  color: rgb(var(--prism-on-surface));
+  border-color: rgb(var(--prism-on-surface));
 }
 
 .prism-button--plain.prism-button--neutral {
-  color: #222222;
+  color: rgb(var(--prism-on-surface));
 }
 
 .prism-button--link.prism-button--neutral {
-  color: #222222;
+  color: rgb(var(--prism-on-surface));
 }
 
 .prism-button--text.prism-button--neutral {
-  color: #222222;
+  color: rgb(var(--prism-on-surface));
 }
 
 .prism-button--primary.prism-button--highlight {
-  background-color: #ffcf60;
-  color: #222222;
+  background-color: rgb(var(--prism-secondary));
+  color: rgb(var(--prism-on-secondary));
 }
 
 .prism-button--secondary.prism-button--highlight {
-  color: #ffcf60;
-  border-color: #ffcf60;
+  color: rgb(var(--prism-secondary));
+  border-color: rgb(var(--prism-secondary));
 }
 
 .prism-button--plain.prism-button--highlight {
-  color: #ffcf60;
+  color: rgb(var(--prism-secondary));
 }
 
 .prism-button--link.prism-button--highlight {
-  color: #ffcf60;
+  color: rgb(var(--prism-secondary));
 }
 
 .prism-button--text.prism-button--highlight {
-  color: #ffcf60;
+  color: rgb(var(--prism-secondary));
 }
 
 /* Sizes */
@@ -416,9 +416,9 @@
   font-weight: 300;
   font-size: 20px;
   line-height: 30px;
-  color: #222222;
-  background-color: #ffffff;
-  border: 2px solid #cccccc;
+  color: rgb(var(--prism-on-surface));
+  background-color: rgb(var(--prism-surface));
+  border: 2px solid rgb(var(--prism-outline));
   border-radius: 0.25rem;
   outline: none;
   transition: border-color 0.15s ease-in-out;
@@ -426,7 +426,7 @@
 
 .prism-text-field::placeholder,
 .prism-text-field__input::placeholder {
-  color: #999999;
+  color: rgb(var(--prism-on-surface-variant));
 }
 
 .prism-text-field--with-prefix {
@@ -455,19 +455,19 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  background-color: #fafafa;
+  background-color: rgb(var(--prism-surface-container-low));
   padding-left: 12px;
   padding-right: 12px;
-  border-right: 1px solid #cccccc;
+  border-right: 1px solid rgb(var(--prism-outline));
 }
 
 .prism-text-field:focus-within {
-  border-color: #4272ef;
+  border-color: rgb(var(--prism-primary));
 }
 
 .prism-text-field:is(:disabled, :has(> :disabled)) {
-  color: #cccccc;
-  background-color: #f6f6f6;
+  color: rgb(var(--prism-outline));
+  background-color: rgb(var(--prism-surface-container));
   cursor: not-allowed;
 }
 
@@ -475,12 +475,12 @@
 .prism-text-field--invalid,
 .prism-text-field.prism-text-field--invalid:focus-within,
 .prism-text-field--inverse.prism-text-field--invalid:focus-within {
-  border-color: #f28d15;
+  border-color: rgb(var(--prism-warning));
 }
 
 /* Text field on a dark background */
 .prism-text-field--inverse:focus-within {
-  border-color: #ffcf60;
+  border-color: rgb(var(--prism-secondary));
 }
 
 /* Text area */
@@ -492,9 +492,9 @@
   font-weight: 300;
   font-size: 20px;
   line-height: 30px;
-  color: #222222;
-  background-color: #ffffff;
-  border: 2px solid #cccccc;
+  color: rgb(var(--prism-on-surface));
+  background-color: rgb(var(--prism-surface));
+  border: 2px solid rgb(var(--prism-outline));
   border-radius: 0.25rem;
   outline: none;
   resize: vertical;
@@ -502,7 +502,7 @@
 }
 
 .prism-text-area::placeholder {
-  color: #999999;
+  color: rgb(var(--prism-on-surface-variant));
 }
 
 .prism-text-area--rich-text {
@@ -518,12 +518,12 @@
 }
 
 .prism-text-area:focus-within {
-  border-color: #4272ef;
+  border-color: rgb(var(--prism-primary));
 }
 
 .prism-text-area:is(:disabled, :has(:where(.prism-text-area__editor):disabled)) {
-  color: #cccccc;
-  background-color: #f6f6f6;
+  color: rgb(var(--prism-outline));
+  background-color: rgb(var(--prism-surface-container));
   cursor: not-allowed;
 }
 
@@ -531,12 +531,12 @@
 .prism-text-area--invalid,
 .prism-text-area.prism-text-area--invalid:focus-within,
 .prism-text-area--inverse.prism-text-area--invalid:focus-within {
-  border-color: #f28d15;
+  border-color: rgb(var(--prism-warning));
 }
 
 /* Text area on a dark background */
 .prism-text-area--inverse:focus-within {
-  border-color: #ffcf60;
+  border-color: rgb(var(--prism-secondary));
 }
 
 /* Text area with rich text */
@@ -554,7 +554,7 @@
   font-weight: 700;
   font-size: 20px;
   line-height: 22px;
-  color: #222222;
+  color: rgb(var(--prism-on-surface));
   margin-bottom: 8px;
 }
 
@@ -563,25 +563,25 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 18px;
-  color: #f28d15;
+  color: rgb(var(--prism-warning));
   margin-top: 4px;
 }
 
 /* Field whose control has focus */
 .prism-field:focus-within .prism-field__label {
-  color: #4272ef;
+  color: rgb(var(--prism-primary));
 }
 
 /* Field with an invalid value */
 .prism-field--invalid .prism-field__label,
 .prism-field.prism-field--invalid:focus-within .prism-field__label,
 .prism-field--inverse.prism-field--invalid:focus-within .prism-field__label {
-  color: #f28d15;
+  color: rgb(var(--prism-warning));
 }
 
 /* Field on a dark background */
 .prism-field--inverse:focus-within .prism-field__label {
-  color: #ffcf60;
+  color: rgb(var(--prism-secondary));
 }
 
 /* ==========================================================================
@@ -613,15 +613,15 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  outline: 2px solid #cccccc;
+  outline: 2px solid rgb(var(--prism-outline));
   outline-offset: 4px;
   cursor: pointer;
   transition: all 0.15s ease-in-out;
 }
 
 .prism-radio__control:checked {
-  background-color: #4272ef;
-  outline-color: #4272ef;
+  background-color: rgb(var(--prism-primary));
+  outline-color: rgb(var(--prism-primary));
 }
 
 .prism-radio__control:disabled {
@@ -633,7 +633,7 @@
   font-weight: 700;
   font-size: 16px;
   line-height: 16px;
-  color: #222222;
+  color: rgb(var(--prism-on-surface));
   user-select: none;
   margin-top: 2px;
 }
@@ -657,9 +657,9 @@
   font-weight: 300;
   font-size: 20px;
   line-height: 30px;
-  color: #222222;
-  background-color: #ffffff;
-  border: 2px solid #cccccc;
+  color: rgb(var(--prism-on-surface));
+  background-color: rgb(var(--prism-surface));
+  border: 2px solid rgb(var(--prism-outline));
   border-radius: 0.25rem;
   outline: none;
   cursor: pointer;
@@ -668,19 +668,19 @@
 }
 
 .prism-select__field:focus {
-  border-color: #4272ef;
+  border-color: rgb(var(--prism-primary));
 }
 
 .prism-select__field:disabled {
-  color: #cccccc;
-  background-color: #f6f6f6;
+  color: rgb(var(--prism-outline));
+  background-color: rgb(var(--prism-surface-container));
   cursor: not-allowed;
 }
 
 .prism-select__field--invalid,
 .prism-select__field.prism-select__field--invalid:focus,
 .prism-select--inverse .prism-select__field.prism-select__field--invalid:focus {
-  border-color: #f28d15;
+  border-color: rgb(var(--prism-warning));
 }
 
 .prism-select__icon {
@@ -697,9 +697,9 @@
   left: 0;
   top: 48px;
   width: 100%;
-  background-color: #ffffff;
+  background-color: rgb(var(--prism-surface-bright));
   border-radius: 0.25rem;
-  box-shadow: 0px 5px 20px 0px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 5px 20px 0px rgb(var(--prism-shadow) / 0.1);
   max-height: 317px;
   overflow-y: auto;
   padding: 16px 0;
@@ -715,23 +715,23 @@
   font-weight: 700;
   font-size: 18px;
   line-height: 18px;
-  color: #222222;
+  color: rgb(var(--prism-on-surface));
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.1s ease-in-out;
 }
 
 .prism-select__option:hover {
-  background-color: #f6f6f6;
+  background-color: rgb(var(--prism-surface-container));
 }
 
 .prism-select__option--selected {
-  color: #4272ef;
+  color: rgb(var(--prism-primary));
 }
 
 /* Select on a dark background */
 .prism-select--inverse .prism-select__field:focus {
-  border-color: #ffcf60;
+  border-color: rgb(var(--prism-secondary));
 }
 
 /* ==========================================================================
@@ -774,11 +774,11 @@
 
 /* Spinner colors */
 .prism-spinner--accent {
-  color: #4272ef;
+  color: rgb(var(--prism-primary));
 }
 
 .prism-spinner--inverse {
-  color: #ffffff;
+  color: rgb(var(--prism-on-accent));
 }
 
 /* Spinner with a progress value */
@@ -797,7 +797,7 @@
 }
 
 .prism-spinner--progress .prism-spinner__track {
-  stroke: #eeeeee;
+  stroke: rgb(var(--prism-surface-container-high));
 }
 
 .prism-spinner--progress .prism-spinner__indicator {
@@ -806,7 +806,7 @@
 }
 
 .prism-spinner--inverse.prism-spinner--progress .prism-spinner__track {
-  stroke: rgba(255, 255, 255, 0.2);
+  stroke: rgb(var(--prism-on-accent) / 0.2);
 }
 
 /* ==========================================================================
@@ -817,15 +817,15 @@
   appearance: none;
   width: 20px;
   height: 20px;
-  border: 2px solid #cccccc;
+  border: 2px solid rgb(var(--prism-outline));
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.15s ease-in-out;
 }
 
 .prism-checkbox:checked {
-  background-color: #4272ef;
-  border-color: #4272ef;
+  background-color: rgb(var(--prism-primary));
+  border-color: rgb(var(--prism-primary));
   background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
   background-size: 100% 100%;
   background-position: center;
@@ -835,6 +835,16 @@
 .prism-checkbox:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prism-checkbox:checked {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23222222' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+  }
+}
+
+:root[data-theme="dark"] .prism-checkbox:checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23222222' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
 }
 
 /* ==========================================================================
@@ -847,7 +857,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 0.25rem;
-  background-color: #ffffff;
+  background-color: rgb(var(--prism-surface));
 }
 
 .prism-tag__label {
@@ -865,32 +875,32 @@
 
 /* Accent tag (default) */
 .prism-tag--accent .prism-tag__label {
-  background-color: rgba(66, 114, 239, 0.2);
-  color: #4272ef;
+  background-color: rgb(var(--prism-primary) / 0.2);
+  color: rgb(var(--prism-primary));
 }
 
 /* Success tag */
 .prism-tag--success .prism-tag__label {
-  background-color: rgba(82, 186, 18, 0.2);
-  color: #52ba12;
+  background-color: rgb(var(--prism-success) / 0.2);
+  color: rgb(var(--prism-success));
 }
 
 /* Warning tag */
 .prism-tag--warning .prism-tag__label {
-  background-color: rgba(242, 141, 21, 0.2);
-  color: #f28d15;
+  background-color: rgb(var(--prism-warning) / 0.2);
+  color: rgb(var(--prism-warning));
 }
 
 /* Danger tag */
 .prism-tag--danger .prism-tag__label {
-  background-color: rgba(219, 30, 30, 0.2);
-  color: #db1e1e;
+  background-color: rgb(var(--prism-error) / 0.2);
+  color: rgb(var(--prism-error));
 }
 
 /* Neutral tag */
 .prism-tag--neutral .prism-tag__label {
-  background-color: rgba(153, 153, 153, 0.2);
-  color: #666666;
+  background-color: rgb(var(--prism-on-surface-variant) / 0.2);
+  color: rgb(var(--prism-neutral));
 }
 
 /* ==========================================================================
@@ -915,26 +925,26 @@
 
 /* Info message bar (default) */
 .prism-message-bar--info {
-  background-color: rgba(66, 114, 239, 0.15);
-  color: #4272ef;
+  background-color: rgb(var(--prism-primary) / 0.15);
+  color: rgb(var(--prism-primary));
 }
 
 /* Success message bar */
 .prism-message-bar--success {
-  background-color: rgba(82, 186, 18, 0.15);
-  color: #52ba12;
+  background-color: rgb(var(--prism-success) / 0.15);
+  color: rgb(var(--prism-success));
 }
 
 /* Warning message bar */
 .prism-message-bar--warning {
-  background-color: rgba(242, 141, 21, 0.15);
-  color: #f28d15;
+  background-color: rgb(var(--prism-warning) / 0.15);
+  color: rgb(var(--prism-warning));
 }
 
 /* Danger message bar */
 .prism-message-bar--danger {
-  background-color: rgba(219, 30, 30, 0.15);
-  color: #db1e1e;
+  background-color: rgb(var(--prism-error) / 0.15);
+  color: rgb(var(--prism-error));
 }
 
 /* ==========================================================================
@@ -961,20 +971,20 @@
 
 /* Incomplete step (default) */
 .prism-step-indicator--incomplete {
-  background-color: #eeeeee;
-  color: #999999;
+  background-color: rgb(var(--prism-surface-container-high));
+  color: rgb(var(--prism-on-surface-variant));
 }
 
 /* Current step */
 .prism-step-indicator--current {
-  background-color: #4272ef;
-  color: #ffffff;
+  background-color: rgb(var(--prism-primary));
+  color: rgb(var(--prism-on-accent));
 }
 
 /* Complete step */
 .prism-step-indicator--complete {
-  background-color: #52ba12;
-  color: #ffffff;
+  background-color: rgb(var(--prism-success));
+  color: rgb(var(--prism-on-accent));
 }
 
 /* ==========================================================================
@@ -994,8 +1004,8 @@
   overflow: hidden;
   width: 120px;
   height: 90px;
-  background-color: #eeeeee;
-  border: 2px solid #eeeeee;
+  background-color: rgb(var(--prism-surface-container-high));
+  border: 2px solid rgb(var(--prism-surface-container-high));
 }
 
 .prism-image-picker__preview > img {

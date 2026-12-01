@@ -19,14 +19,16 @@ public struct PrismTextFieldLooks: Sendable, Hashable {
         invalid: Bool = false
     ) {
         root.apply(PrismLook(
-            background: Prism.Colors.white, foreground: Prism.Colors.grey1,
-            placeholder: Prism.Colors.grey2, borderWidth: 2, borderColor: Prism.Colors.grey3,
-            radius: Prism.Radii.default, padding: .init(leading: 12, trailing: 12), height: 44,
+            background: Prism.Colors.surface, foreground: Prism.Colors.onSurface,
+            placeholder: Prism.Colors.onSurfaceVariant, borderWidth: 2,
+            borderColor: Prism.Colors.outline, radius: Prism.Radii.default,
+            padding: .init(leading: 12, trailing: 12), height: 44,
             typography: Prism.Typography.body,
             transition: PrismMotion(duration: 0.15, easing: .easeInOut)))
         prefix.apply(PrismLook(
-            background: Prism.Colors.grey6, borderWidth: 1, borderColor: Prism.Colors.grey3,
-            borderSides: [.trailing], padding: .init(leading: 12, trailing: 12)))
+            background: Prism.Colors.surfaceContainerLow, borderWidth: 1,
+            borderColor: Prism.Colors.outline, borderSides: [.trailing],
+            padding: .init(leading: 12, trailing: 12)))
         if invalid {
             root.apply(PrismLook(borderColor: Prism.Colors.warning))
         }
@@ -34,10 +36,11 @@ public struct PrismTextFieldLooks: Sendable, Hashable {
             root.apply(PrismLook(borderColor: Prism.Colors.primary))
         }
         if disabled {
-            root.apply(PrismLook(background: Prism.Colors.grey5, foreground: Prism.Colors.grey3))
+            root.apply(PrismLook(
+                background: Prism.Colors.surfaceContainer, foreground: Prism.Colors.outline))
         }
         if variant == .inverse && focused {
-            root.apply(PrismLook(borderColor: Prism.Colors.tertiary))
+            root.apply(PrismLook(borderColor: Prism.Colors.secondary))
         }
         if focused && invalid {
             root.apply(PrismLook(borderColor: Prism.Colors.warning))

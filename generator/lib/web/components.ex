@@ -641,6 +641,7 @@ defmodule Prism.Generator.Web.Components do
         placed(n, :transition, &"transition: all #{&1}")
       ]),
       states(n, c, pseudo(c), %{checked: checked}),
+      check_mark_dark(n, c),
       with_parts(n, c, pseudo(c)),
       variants(c, fn _ -> true end, pseudo(c)),
       flags(c, pseudo(c))
@@ -1298,11 +1299,26 @@ defmodule Prism.Generator.Web.Components do
   defp rich_text?(_c), do: false
 
   # The check mark's color in its SVG: white and black by name.
-  defp check_color(path) do
-    case path |> get(:foreground) |> resolve_color() do
-      "#FFFFFF" -> "white"
-      "#000000" -> "black"
-      "#" <> hex -> "%23" <> String.downcase(hex)
+  defp check_color(path), do: path |> get(:foreground) |> resolve_color() |> svg_color()
+
+  defp svg_color("#FFFFFF"), do: "white"
+  defp svg_color("#000000"), do: "black"
+  defp svg_color("#" <> hex), do: "%23" <> String.downcase(hex)
+
+  # An image can't read a custom property: with a role for the check mark, the checked
+  # checkbox gets the image in the role's dark color in dark mode.
+  defp check_mark_dark(n, c) do
+    with %{} = s <- state(c, :checked),
+         foreground when is_atom(foreground) <- get(n ++ [:checked], :foreground),
+         role when role != nil <- Web.role(tokens(), foreground) do
+      image = String.replace(@check_mark, "FILL", svg_color(Web.dark(tokens(), role)))
+      selectors = String.split(state_selector(n, s, pseudo(c)), ",\n")
+
+      Web.in_dark(fn root ->
+        rule(Enum.map_join(selectors, ",\n", &"#{root} #{&1}"), ["background-image: #{image}"])
+      end)
+    else
+      _ -> []
     end
   end
 
@@ -1609,12 +1625,24 @@ defmodule Prism.Generator.Web.Components do
 
   defp color(:transparent), do: "transparent"
 
+  # A role through its custom property, so it follows the page's mode.
   defp color({ref, alpha}) do
-    {r, g, b} = Web.rgb(resolve_color(ref))
-    "rgba(#{r}, #{g}, #{b}, #{Web.number(alpha)})"
+    case Web.role(tokens(), ref) do
+      nil ->
+        {r, g, b} = Web.rgb(resolve_color(ref))
+        "rgba(#{r}, #{g}, #{b}, #{Web.number(alpha)})"
+
+      role ->
+        Web.role_css(prefix(), role, Web.number(alpha))
+    end
   end
 
-  defp color(value), do: value |> resolve_color() |> String.downcase()
+  defp color(value) do
+    case Web.role(tokens(), value) do
+      nil -> value |> resolve_color() |> String.downcase()
+      role -> Web.role_css(prefix(), role)
+    end
+  end
 
   defp resolve_color("#" <> _ = hex), do: hex
   defp resolve_color({ref, _alpha}), do: resolve_color(ref)
@@ -1632,7 +1660,8 @@ defmodule Prism.Generator.Web.Components do
   defp max_height(ref) when is_atom(ref), do: css_length(token!(:max_height, ref).value)
   defp max_height(value), do: css_length(value)
 
-  defp shadow(ref, zero), do: Web.shadow_css(tokens(), resolve_shadow(ref), zero: zero)
+  defp shadow(ref, zero),
+    do: Web.shadow_css(tokens(), resolve_shadow(ref), zero: zero, prefix: prefix())
 
   defp resolve_shadow(ref) do
     case token!(:shadow, ref).value do

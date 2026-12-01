@@ -14,11 +14,11 @@ public struct PrismRadioLooks: Sendable, Hashable {
     ) {
         root.apply(PrismLook(gap: 18))
         control.apply(PrismLook(
-            outlineWidth: 2, outlineColor: Prism.Colors.grey3, outlineOffset: 4,
+            outlineWidth: 2, outlineColor: Prism.Colors.outline, outlineOffset: 4,
             radius: Prism.Radii.full, size: 12,
             transition: PrismMotion(duration: 0.15, easing: .easeInOut)))
         label.apply(PrismLook(
-            foreground: Prism.Colors.grey1, margin: .init(top: 2),
+            foreground: Prism.Colors.onSurface, margin: .init(top: 2),
             typography: Prism.Typography.label))
         if disabled {
             root.apply(PrismLook(opacity: 0.5))

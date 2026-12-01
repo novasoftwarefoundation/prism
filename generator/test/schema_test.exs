@@ -69,6 +69,25 @@ defmodule Prism.Generator.SchemaTest do
     assert_compile_error("  color :x, :nope", "alias of unknown color :nope", 3)
   end
 
+  test "a color's dark value is a color, and is kept as data" do
+    assert_compile_error(
+      ~s(  color :ink, "#111111", dark: :nope),
+      "dark: alias of unknown color :nope",
+      3
+    )
+
+    assert_compile_error(
+      ~s(  color :ink, "#111111", dark: "#eeeeee"),
+      "dark: write colors as #RRGGBB",
+      3
+    )
+
+    [{module, _}] =
+      compile(~s(  color :grey_90, "#E2E2E2"\n  color :ink, "#111111", dark: :grey_90))
+
+    assert %{name: :ink, value: "#111111", dark: :grey_90} = List.last(module.__schema__().tokens)
+  end
+
   test "a shadow color must be a color" do
     assert_compile_error(
       "  shadow :card, y: 5, color: {:ink, 0.1}",

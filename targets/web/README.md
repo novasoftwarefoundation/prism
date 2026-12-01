@@ -181,16 +181,45 @@ Classes follow BEM: `prism-<component>`, `__<part>` for a part, `--<name>` for a
 
 ### Colors
 
-| Token          | Value     | Usage                    |
-| -------------- | --------- | ------------------------ |
-| `primary`      | `#4272EF` | Primary actions, links   |
-| `primarylight` | `#E3EAFD` | Primary backgrounds      |
-| `secondary`    | `#FF5E5E` | Secondary actions        |
-| `tertiary`     | `#FFCF60` | Accents, highlights      |
-| `success`      | `#52BA12` | Success states           |
-| `warning`      | `#F28D15` | Warning states, errors   |
-| `error`        | `#DB1E1E` | Error states             |
-| `grey1-6`      | Various   | Text and background greys|
+Colors have two groups in the preset: the Palette, hues by their tone (`blue-51`, `grey-13`), and the Roles, which name what a color is for (`primary`, `on-surface`). Components use Roles only; an app may use either. A Palette color is the same in both modes; a Role follows the mode (see [Dark mode](#dark-mode)).
+
+| Role | Light | Dark | Usage |
+| --- | --- | --- | --- |
+| `primary` | `#4272EF` | `#A0B6FF` | Primary actions, links, focus |
+| `secondary` | `#FFCF60` | `#FFCF60` | Highlights (the highlight tone, focus on a dark background) |
+| `tertiary` | `#FF5E5E` | `#FF8984` | Attention: counters, labels |
+| `success`, `warning`, `error` | `#52BA12`, `#F28D15`, `#DB1E1E` | `#67D02E`, `#FFA44A`, `#FFB4AA` | Status |
+| `on-accent` | `#FFFFFF` | `#222222` | Text on a filled accent or status color |
+| `on-secondary` | `#222222` | `#222222` | Text on `secondary` |
+| `primary-container`, `secondary-container`, `tertiary-container`, `success-container`, `warning-container`, `error-container` | `#E3EAFD`, `#FFECC9`, `#FFE9E7`, `#EBFFDF`, `#FFEFDC`, `#FFECEC` | `#003DA9`, `#5B4300`, `#7D0012`, `#1E5200`, `#6C3A00`, `#930008` | Fills behind their color (soft buttons) |
+| `surface`, `surface-bright` | `#FFFFFF`, `#FFFFFF` | `#222222`, `#393939` | The page, fields; raised surfaces (a select's list) |
+| `surface-container-low`, `surface-container`, `surface-container-high` | `#FAFAFA`, `#F6F6F6`, `#EEEEEE` | `#262626`, `#2A2A2A`, `#303030` | Quiet fills: a field's prefix, a disabled field, hover, tracks |
+| `on-surface` | `#222222` | `#E2E2E2` | Text |
+| `on-surface-variant` | `#999999` | `#999999` | Muted text, placeholders |
+| `outline` | `#CCCCCC` | `#6F6F6F` | Borders |
+| `neutral` | `#666666` | `#C6C6C6` | The neutral tone's text |
+| `shadow` | `#222222` | `#222222` | Shadows, at low alpha |
+
+The Palette's hues are blue, gold, coral, green, orange, red and grey, each at the tones the Roles use: see `tailwind.preset.js`. Prism has no black: its darkest color is `grey-13` (`#222222`).
+
+### Dark mode
+
+Prism follows the system's or the browser's color scheme by default: in dark mode (`prefers-color-scheme: dark`) the Roles take their dark values. The attribute `data-theme` on `<html>` overrides that, both ways:
+
+| `<html>` | Roles |
+| --- | --- |
+| no `data-theme` (the default) | light, or dark while the system or browser is in dark mode |
+| `data-theme="light"` | light, also in a dark system |
+| `data-theme="dark"` | dark, also in a light system |
+
+```html
+<html data-theme="dark">
+```
+
+- **What follows the mode:** every Role, so every component's CSS (and the Phoenix and React components, which use it), and the preset's Role utilities (`bg-surface`, `text-on-surface`, `bg-primary/20`). The page's `color-scheme` follows too, so the browser's own controls and scrollbars match.
+- **What doesn't:** the Palette (`bg-grey-100`, `text-grey-13`), which is the same color in both modes. A screen that should follow the mode uses Roles: give the page `bg-surface text-on-surface`.
+- **An app's own `dark:` utilities** follow the same switch: the preset sets Tailwind's `darkMode` to the media query and the attribute (Tailwind 3.4.1 or later, or 4).
+- **How:** `css/base.css` holds each Role as a custom property of its RGB channels, `--prism-primary: 66 114 239`, on `:root`, with the dark values under the media query (unless `data-theme="light"`) and under `[data-theme="dark"]`. Import `base.css`, or the components and the Role utilities have no colors. In your own CSS, write a Role as `rgb(var(--prism-primary))`, or `rgb(var(--prism-primary) / 0.2)` with an alpha.
 
 ### Typography
 
@@ -409,7 +438,7 @@ Also:
 
 - **Spinner.** It is no longer a tinted image: use an empty element (`<span class="prism-spinner"></span>`, not an `<img>`). Its image is inline in `components.css` and drawn as a mask over its text color, so CSS that drew it as a mask in an app can go, and the app serves no image for it. In a button it shows only while the button has `prism-button--loading`.
 - **Spinner sizes by their pixels.** `--16`, `--20` and `--32` (24px has no class); there is no `--small` or `--large`. In Phoenix `size={16}`, in React `size={16}`. A loading button's spinner is 20px (it was 24px): the components render `prism-spinner prism-spinner--20` in it. **In markup you write yourself, add `prism-spinner--20` to a loading button's spinner** (`<span class="prism-spinner prism-spinner--20"></span>`): the button centers its spinner by half of 20px, so a plain `prism-spinner` (24px) sits 2px right of and below the center.
-- **Spinner progress** is new: `--progress` with an SVG ring, or `progress={40}` in the Phoenix and React components, which add `role="progressbar"` and the ARIA values. Name it with `aria-label` (or `aria-labelledby`). The track is light grey (`#eeeeee`), and white at 20% on the inverse spinner, so its white arc reads on primary, `grey1`, error and black. On secondary, success and warning even the white arc alone is below 3:1 against the background.
+- **Spinner progress** is new: `--progress` with an SVG ring, or `progress={40}` in the Phoenix and React components, which add `role="progressbar"` and the ARIA values. Name it with `aria-label` (or `aria-labelledby`). The track is light grey (`#eeeeee`), and white at 20% on the inverse spinner, so its white arc reads on primary, `on-surface` and error. On tertiary, success and warning even the white arc alone is below 3:1 against the background.
 - **Buttons with an icon** also take their variant's disabled look now.
 - **Tones color by variant.** A tone colors a primary button's background, and the text and border of the other variants: `.prism-button--primary.prism-button--danger`, `.prism-button--secondary.prism-button--danger`. A tone class without a variant class no longer colors anything. `--neutral` (dark grey) and `--highlight` (yellow) are new tones, and `--soft` and `--icon` new variants.
 - **Plain and text buttons fit their text** unless they have `prism-button--padded` (15px top and bottom, 16px at the sides, as tall as a primary button). Without it, a plain button is as in 0.1.7 (4px top and bottom, none at the sides); a text button keeps 0.1.7's label button's 1px top and bottom but has no padding at the sides (it had 16px). The Phoenix and React components add `--padded` by default (`padded={false}` leaves it off).
@@ -421,7 +450,7 @@ Also:
 - **A select's field** takes `disabled` and `prism-select__field--invalid`, and the select `prism-select--inverse`, as the text field does.
 - **A field's label follows its control.** Put the label and the control in a `prism-field`: its label is primary while the control has focus (tertiary with `prism-field--inverse`), and warning with `prism-field--invalid`, also while focused. Its own `color` beats a text-color utility on the label (two classes, or one and `:focus-within`); use the important modifier for another color.
 - **An image picker** is new (`prism-image-picker`, `--round`, `__preview`); the button in it is the app's own `prism-button`.
-- **Two classes beat one utility.** These rules are two classes together, which is more specific than one Tailwind utility, so a utility on such a button no longer wins as it did on 0.1.7's single classes; use Tailwind's important modifier (`!px-4`, `!text-grey1`) or your own CSS for it:
+- **Two classes beat one utility.** These rules are two classes together, which is more specific than one Tailwind utility, so a utility on such a button no longer wins as it did on 0.1.7's single classes; use Tailwind's important modifier (`!px-4`, `!text-on-surface`) or your own CSS for it:
   - a button with an icon (`.prism-button--primary.prism-button--with-icon`): its padding and gap, where 0.1.7's `prism-btn-primary-icon` was one class;
   - a tone (`.prism-button--secondary.prism-button--danger`): its text, border and background colors, where 0.1.7's `prism-btn-danger` was one class;
   - `--padded` with a variant (`.prism-button--text.prism-button--padded`): its padding, so a padding utility on a padded plain or text button doesn't win either;

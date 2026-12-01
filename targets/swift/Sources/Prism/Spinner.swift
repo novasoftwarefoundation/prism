@@ -22,7 +22,7 @@ public struct PrismSpinnerLooks: Sendable, Hashable {
     ) {
         root.apply(PrismLook(size: 24, rotation: PrismMotion(duration: 1, easing: .linear)))
         if progress != nil {
-            root.apply(PrismLook(stroke: .fraction(0.16), track: Prism.Colors.grey4))
+            root.apply(PrismLook(stroke: .fraction(0.16), track: Prism.Colors.surfaceContainerHigh))
         }
         if size == .size16 {
             root.apply(PrismLook(size: 16))
@@ -37,10 +37,10 @@ public struct PrismSpinnerLooks: Sendable, Hashable {
             root.apply(PrismLook(foreground: Prism.Colors.primary))
         }
         if variant == .inverse {
-            root.apply(PrismLook(foreground: Prism.Colors.white))
+            root.apply(PrismLook(foreground: Prism.Colors.onAccent))
         }
         if variant == .inverse && progress != nil {
-            root.apply(PrismLook(track: Prism.Colors.white.opacity(0.2)))
+            root.apply(PrismLook(track: Prism.Colors.onAccent.opacity(0.2)))
         }
     }
 }

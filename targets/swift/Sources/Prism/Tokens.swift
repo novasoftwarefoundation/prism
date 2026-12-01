@@ -5,51 +5,101 @@ import SwiftUI
 public enum Prism {
     /// The colors.
     public enum Colors {
-        // Brand colors
-        public static let primary = Color(prismHex: 0x4272EF)
-        public static let primarylight = Color(prismHex: 0xE3EAFD)
-        public static let secondary = Color(prismHex: 0xFF5E5E)
-        public static let tertiary = Color(prismHex: 0xFFCF60)
+        // Palette
+        public static let blue30 = Color(prismHex: 0x003DA9)
+        public static let blue51 = Color(prismHex: 0x4272EF)
+        public static let blue75 = Color(prismHex: 0xA0B6FF)
+        public static let blue93 = Color(prismHex: 0xE3EAFD)
+        public static let gold30 = Color(prismHex: 0x5B4300)
+        public static let gold85 = Color(prismHex: 0xFFCF60)
+        public static let gold94 = Color(prismHex: 0xFFECC9)
+        public static let coral25 = Color(prismHex: 0x7D0012)
+        public static let coral62 = Color(prismHex: 0xFF5E5E)
+        public static let coral70 = Color(prismHex: 0xFF8984)
+        public static let coral94 = Color(prismHex: 0xFFE9E7)
+        public static let green30 = Color(prismHex: 0x1E5200)
+        public static let green67 = Color(prismHex: 0x52BA12)
+        public static let green75 = Color(prismHex: 0x67D02E)
+        public static let green98 = Color(prismHex: 0xEBFFDF)
+        public static let orange30 = Color(prismHex: 0x6C3A00)
+        public static let orange68 = Color(prismHex: 0xF28D15)
+        public static let orange75 = Color(prismHex: 0xFFA44A)
+        public static let orange95 = Color(prismHex: 0xFFEFDC)
+        public static let red30 = Color(prismHex: 0x930008)
+        public static let red47 = Color(prismHex: 0xDB1E1E)
+        public static let red80 = Color(prismHex: 0xFFB4AA)
+        public static let red95 = Color(prismHex: 0xFFECEC)
+        public static let grey13 = Color(prismHex: 0x222222)
+        public static let grey15 = Color(prismHex: 0x262626)
+        public static let grey17 = Color(prismHex: 0x2A2A2A)
+        public static let grey20 = Color(prismHex: 0x303030)
+        public static let grey24 = Color(prismHex: 0x393939)
+        public static let grey43 = Color(prismHex: 0x666666)
+        public static let grey47 = Color(prismHex: 0x6F6F6F)
+        public static let grey63 = Color(prismHex: 0x999999)
+        public static let grey80 = Color(prismHex: 0xC6C6C6)
+        public static let grey82 = Color(prismHex: 0xCCCCCC)
+        public static let grey90 = Color(prismHex: 0xE2E2E2)
+        public static let grey94 = Color(prismHex: 0xEEEEEE)
+        public static let grey97 = Color(prismHex: 0xF6F6F6)
+        public static let grey98 = Color(prismHex: 0xFAFAFA)
+        public static let grey100 = Color(prismHex: 0xFFFFFF)
 
-        // Status colors
-        public static let success = Color(prismHex: 0x52BA12)
-        public static let successlight = Color(prismHex: 0xEBFFDF)
-        public static let warning = Color(prismHex: 0xF28D15)
-        public static let warninglight = Color(prismHex: 0xFFEFDC)
-        public static let error = Color(prismHex: 0xDB1E1E)
-        public static let errorlight = Color(prismHex: 0xFFECEC)
-        public static let delete = error
-        public static let deletelight = errorlight
+        // Roles: Accents
+        public static let primary = blue51
+        public static let secondary = gold85
+        public static let tertiary = coral62
+        public static let success = green67
+        public static let warning = orange68
+        public static let error = red47
 
-        // Neutral colors
-        public static let black = Color(prismHex: 0x000000)
-        public static let grey1 = Color(prismHex: 0x222222)
-        public static let grey2 = Color(prismHex: 0x999999)
-        public static let grey3 = Color(prismHex: 0xCCCCCC)
-        public static let grey4 = Color(prismHex: 0xEEEEEE)
-        public static let grey5 = Color(prismHex: 0xF6F6F6)
-        public static let grey6 = Color(prismHex: 0xFAFAFA)
-        public static let white = Color(prismHex: 0xFFFFFF)
+        // Roles: On accents
+        public static let onAccent = grey100
+        public static let onSecondary = grey13
+
+        // Roles: Containers
+        public static let primaryContainer = blue93
+        public static let secondaryContainer = gold94
+        public static let tertiaryContainer = coral94
+        public static let successContainer = green98
+        public static let warningContainer = orange95
+        public static let errorContainer = red95
+
+        // Roles: Surfaces
+        public static let surface = grey100
+        public static let surfaceContainerLow = grey98
+        public static let surfaceContainer = grey97
+        public static let surfaceContainerHigh = grey94
+        public static let surfaceBright = grey100
+
+        // Roles: Text and lines
+        public static let onSurface = grey13
+        public static let onSurfaceVariant = grey63
+        public static let outline = grey82
+
+        // Roles: Other
+        public static let neutral = grey43
+        public static let shadow = grey13
     }
 
     /// The shadows.
     public enum Shadows {
         // Nova effect styles
         public static let prismBtnPressed = PrismShadow(
-            color: Prism.Colors.black.opacity(0.15), y: 4, inset: true)
+            color: Prism.Colors.shadow.opacity(0.15), y: 4, inset: true)
         public static let prismContainer = PrismShadow(
-            color: Prism.Colors.black.opacity(0.05), y: 10, blur: 30)
+            color: Prism.Colors.shadow.opacity(0.05), y: 10, blur: 30)
         public static let prismCard = PrismShadow(
-            color: Prism.Colors.black.opacity(0.1), y: 5, blur: 20)
+            color: Prism.Colors.shadow.opacity(0.1), y: 5, blur: 20)
         public static let prismTextOverlay = PrismShadow(
-            color: Prism.Colors.black.opacity(0.3), y: 8, blur: 16)
+            color: Prism.Colors.shadow.opacity(0.3), y: 8, blur: 16)
 
         // Deprecated — use btn-pressed / card instead
         @available(*, deprecated, renamed: "prismBtnPressed")
         public static let top4px = prismBtnPressed
         @available(*, deprecated)
         public static let top2px = PrismShadow(
-            color: Prism.Colors.black.opacity(0.15), y: 2, inset: true)
+            color: Prism.Colors.shadow.opacity(0.15), y: 2, inset: true)
         @available(*, deprecated, renamed: "prismCard")
         public static let floating = prismCard
     }
@@ -57,9 +107,9 @@ public enum Prism {
     /// The text shadows.
     public enum TextShadows {
         public static let `default` = PrismShadow(
-            color: Prism.Colors.black.opacity(0.3), y: 2, blur: 4)
-        public static let md = PrismShadow(color: Prism.Colors.black.opacity(0.3), y: 4, blur: 8)
-        public static let lg = PrismShadow(color: Prism.Colors.black.opacity(0.3), y: 8, blur: 16)
+            color: Prism.Colors.shadow.opacity(0.3), y: 2, blur: 4)
+        public static let md = PrismShadow(color: Prism.Colors.shadow.opacity(0.3), y: 4, blur: 8)
+        public static let lg = PrismShadow(color: Prism.Colors.shadow.opacity(0.3), y: 8, blur: 16)
     }
 
     /// The spacing steps, in points.
