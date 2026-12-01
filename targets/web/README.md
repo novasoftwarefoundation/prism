@@ -181,26 +181,45 @@ Classes follow BEM: `prism-<component>`, `__<part>` for a part, `--<name>` for a
 
 ### Colors
 
-Colors have two groups in the preset: the Palette, hues by their tone (`blue-51`, `grey-13`), and the Roles, which name what a color is for (`primary`, `on-surface`). Components use Roles only; an app may use either. A Palette color is the same in every mode; a Role will follow the mode once Prism has a dark mode.
+Colors have two groups in the preset: the Palette, hues by their tone (`blue-51`, `grey-13`), and the Roles, which name what a color is for (`primary`, `on-surface`). Components use Roles only; an app may use either. A Palette color is the same in both modes; a Role follows the mode (see [Dark mode](#dark-mode)).
 
-| Role | Value | Usage |
-| --- | --- | --- |
-| `primary` | `#4272EF` | Primary actions, links, focus |
-| `secondary` | `#FFCF60` | Highlights (the highlight tone, focus on a dark background) |
-| `tertiary` | `#FF5E5E` | Attention: counters, labels |
-| `success`, `warning`, `error` | `#52BA12`, `#F28D15`, `#DB1E1E` | Status |
-| `on-accent` | `#FFFFFF` | Text on a filled accent or status color |
-| `on-secondary` | `#222222` | Text on `secondary` |
-| `primary-container`, `secondary-container`, `tertiary-container`, `success-container`, `warning-container`, `error-container` | `#E3EAFD`, `#FFECC9`, `#FFE9E7`, `#EBFFDF`, `#FFEFDC`, `#FFECEC` | Light fills behind their color (soft buttons) |
-| `surface`, `surface-bright` | `#FFFFFF` | The page, fields; raised surfaces (a select's list) |
-| `surface-container-low`, `surface-container`, `surface-container-high` | `#FAFAFA`, `#F6F6F6`, `#EEEEEE` | Quiet fills: a field's prefix, a disabled field, hover, tracks |
-| `on-surface` | `#222222` | Text |
-| `on-surface-variant` | `#999999` | Muted text, placeholders |
-| `outline` | `#CCCCCC` | Borders |
-| `neutral` | `#666666` | The neutral tone's text |
-| `shadow` | `#222222` | Shadows, at low alpha |
+| Role | Light | Dark | Usage |
+| --- | --- | --- | --- |
+| `primary` | `#4272EF` | `#A0B6FF` | Primary actions, links, focus |
+| `secondary` | `#FFCF60` | `#FFCF60` | Highlights (the highlight tone, focus on a dark background) |
+| `tertiary` | `#FF5E5E` | `#FF8984` | Attention: counters, labels |
+| `success`, `warning`, `error` | `#52BA12`, `#F28D15`, `#DB1E1E` | `#67D02E`, `#FFA44A`, `#FFB4AA` | Status |
+| `on-accent` | `#FFFFFF` | `#222222` | Text on a filled accent or status color |
+| `on-secondary` | `#222222` | `#222222` | Text on `secondary` |
+| `primary-container`, `secondary-container`, `tertiary-container`, `success-container`, `warning-container`, `error-container` | `#E3EAFD`, `#FFECC9`, `#FFE9E7`, `#EBFFDF`, `#FFEFDC`, `#FFECEC` | `#003DA9`, `#5B4300`, `#7D0012`, `#1E5200`, `#6C3A00`, `#930008` | Fills behind their color (soft buttons) |
+| `surface`, `surface-bright` | `#FFFFFF`, `#FFFFFF` | `#222222`, `#393939` | The page, fields; raised surfaces (a select's list) |
+| `surface-container-low`, `surface-container`, `surface-container-high` | `#FAFAFA`, `#F6F6F6`, `#EEEEEE` | `#262626`, `#2A2A2A`, `#303030` | Quiet fills: a field's prefix, a disabled field, hover, tracks |
+| `on-surface` | `#222222` | `#E2E2E2` | Text |
+| `on-surface-variant` | `#999999` | `#999999` | Muted text, placeholders |
+| `outline` | `#CCCCCC` | `#6F6F6F` | Borders |
+| `neutral` | `#666666` | `#C6C6C6` | The neutral tone's text |
+| `shadow` | `#222222` | `#222222` | Shadows, at low alpha |
 
 The Palette's hues are blue, gold, coral, green, orange, red and grey, each at the tones the Roles use: see `tailwind.preset.js`. Prism has no black: its darkest color is `grey-13` (`#222222`).
+
+### Dark mode
+
+Prism follows the system's or the browser's color scheme by default: in dark mode (`prefers-color-scheme: dark`) the Roles take their dark values. The attribute `data-theme` on `<html>` overrides that, both ways:
+
+| `<html>` | Roles |
+| --- | --- |
+| no `data-theme` (the default) | light, or dark while the system or browser is in dark mode |
+| `data-theme="light"` | light, also in a dark system |
+| `data-theme="dark"` | dark, also in a light system |
+
+```html
+<html data-theme="dark">
+```
+
+- **What follows the mode:** every Role, so every component's CSS (and the Phoenix and React components, which use it), and the preset's Role utilities (`bg-surface`, `text-on-surface`, `bg-primary/20`). The page's `color-scheme` follows too, so the browser's own controls and scrollbars match.
+- **What doesn't:** the Palette (`bg-grey-100`, `text-grey-13`), which is the same color in both modes. A screen that should follow the mode uses Roles: give the page `bg-surface text-on-surface`.
+- **An app's own `dark:` utilities** follow the same switch: the preset sets Tailwind's `darkMode` to the media query and the attribute (Tailwind 3.4.1 or later, or 4).
+- **How:** `css/base.css` holds each Role as a custom property of its RGB channels, `--prism-primary: 66 114 239`, on `:root`, with the dark values under the media query (unless `data-theme="light"`) and under `[data-theme="dark"]`. Import `base.css`, or the components and the Role utilities have no colors. In your own CSS, write a Role as `rgb(var(--prism-primary))`, or `rgb(var(--prism-primary) / 0.2)` with an alpha.
 
 ### Typography
 

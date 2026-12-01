@@ -86,6 +86,124 @@ defmodule Prism.Generator.Web do
     end
   end
 
+  # ------------------------------------------------------------- modes
+
+  # A color with a dark value is a role: a custom property holds its RGB channels in the
+  # page's mode, and the web reads the role through it. The mode is the system's or the
+  # browser's, unless the page's root sets `data-theme` to "light" or "dark".
+  @system_dark "@media (prefers-color-scheme: dark)"
+  @not_light ~s(:root:not([data-theme="light"]\))
+  @dark ~s(:root[data-theme="dark"])
+
+  @doc """
+  The role a color is read through: the color's name when it has a dark value, the role
+  it aliases, or `nil` for a color that is the same in both modes.
+  """
+  def role(design, name) when is_atom(name) do
+    case token(design, :color, name) do
+      %{dark: _} -> name
+      %{value: ref} when is_atom(ref) -> role(design, ref)
+      _ -> nil
+    end
+  end
+
+  def role(_design, _hex), do: nil
+
+  @doc "A role's custom property, `--prism-primary`: its color's RGB channels."
+  def property(prefix, role), do: "--#{prefix}-#{key_name(role)}"
+
+  @doc "A role in CSS, `rgb(var(--prism-primary))`; with an alpha, `rgb(var(…) / 0.2)`."
+  def role_css(prefix, role, alpha \\ nil)
+  def role_css(prefix, role, nil), do: "rgb(var(#{property(prefix, role)}))"
+  def role_css(prefix, role, alpha), do: "rgb(var(#{property(prefix, role)}) / #{alpha})"
+
+  @doc "A role's color in dark mode, as `#RRGGBB`."
+  def dark(design, name), do: dark_value(design, token(design, :color, name).dark)
+
+  defp dark_value(_design, "#" <> _ = hex), do: hex
+
+  defp dark_value(design, ref) do
+    case token(design, :color, ref) do
+      %{dark: dark} -> dark_value(design, dark)
+      %{value: value} -> dark_value(design, value)
+    end
+  end
+
+  @doc """
+  CSS that holds `rules` in dark mode: under the system's or browser's dark mode unless
+  the root is `data-theme="light"`, and wherever it is `data-theme="dark"`. `rules` is a
+  function of the root's selector that returns the rules' text.
+  """
+  def in_dark(rules) do
+    inner = @not_light |> rules.() |> String.trim_trailing("\n") |> indent()
+    "#{@system_dark} {\n#{inner}\n}\n\n#{rules.(@dark)}"
+  end
+
+  defp indent(text) do
+    text
+    |> String.split("\n")
+    |> Enum.map_join("\n", &if(&1 == "", do: "", else: "  " <> &1))
+  end
+
+  # The roles' custom properties in base.css: light on the root, dark in dark mode.
+  defp color_properties(design, web) do
+    case for(%{kind: :color, dark: _} = t <- design, do: t) do
+      [] ->
+        ""
+
+      roles ->
+        lines = fn hex_of ->
+          Enum.map_join(roles, "", fn t ->
+            {r, g, b} = rgb(hex_of.(t))
+            "  #{property(web.prefix, t.name)}: #{r} #{g} #{b};\n"
+          end)
+        end
+
+        light = lines.(&resolve(design, :color, &1.name))
+        dark = lines.(&dark(design, &1.name))
+        example = property(web.prefix, hd(roles).name)
+
+        """
+        /* ==========================================================================
+           Colors
+           ========================================================================== */
+
+        /* The roles, as RGB channels: rgb(var(#{example})). Light by default; dark under
+           the system's or browser's dark mode, unless <html data-theme="light">, and
+           always under <html data-theme="dark">. */
+        :root {
+          color-scheme: light;
+        #{light}}
+
+        #{in_dark(&"#{&1} {\n  color-scheme: dark;\n#{dark}}\n")}
+        """
+    end
+  end
+
+  # The preset's dark mode: an app's own `dark:` utilities follow the roles' switch.
+  defp preset_dark_mode(design) do
+    if Enum.any?(design, &(&1.kind == :color and Map.has_key?(&1, :dark))) do
+      light = ~s([data-theme="light"])
+      dark = ~s([data-theme="dark"])
+      system = js_str("#{@system_dark} { &:not(:where(#{light}, #{light} *)) }")
+      forced = js_str("&:where(#{dark}, #{dark} *)")
+
+      """
+        // `dark:` utilities follow Prism's roles: the system's or browser's dark mode,
+        // unless <html data-theme="light">, and always under <html data-theme="dark">.
+        darkMode: [
+          "variant",
+          [
+            #{system},
+            #{forced},
+          ],
+        ],
+      """
+    else
+      ""
+    end
+  end
+
   # JS object keys: bare when they're identifiers, quoted otherwise.
   defp key(name) when is_integer(name), do: Integer.to_string(name)
 
@@ -109,19 +227,28 @@ defmodule Prism.Generator.Web do
     |> String.trim_trailing("\n")
   end
 
-  defp preset_colors(design),
+  # A role through its custom property, with Tailwind's opacity modifier (`bg-primary/20`).
+  defp preset_colors(design, web),
     do:
-      js_groups(
-        design,
-        :color,
-        6,
-        true,
-        &"#{key(&1.name)}: #{js_str(resolve(design, :color, &1.name))},"
-      )
+      js_groups(design, :color, 6, true, fn t ->
+        value =
+          case role(design, t.name) do
+            nil -> resolve(design, :color, t.name)
+            role -> "rgb(var(#{property(web.prefix, role)}) / <alpha-value>)"
+          end
 
-  defp preset_shadows(design) do
+        "#{key(t.name)}: #{js_str(value)},"
+      end)
+
+  defp preset_shadows(design, web) do
     js_groups(design, :shadow, 8, false, fn t ->
-      css = shadow_css(design, resolve(design, :shadow, t.name), zero: "0", alpha: 2)
+      css =
+        shadow_css(design, resolve(design, :shadow, t.name),
+          zero: "0",
+          alpha: 2,
+          prefix: web.prefix
+        )
+
       "#{key(t.name)}: #{js_str(css)},"
     end)
   end
@@ -238,7 +365,7 @@ defmodule Prism.Generator.Web do
           do: "#{web.prefix}-text-shadow",
           else: "#{web.prefix}-text-shadow-#{key_name(t.name)}"
 
-      {class, shadow_css(design, t.value, zero: "0px", spread: false)}
+      {class, shadow_css(design, t.value, zero: "0px", spread: false, prefix: web.prefix)}
     end
   end
 
@@ -251,19 +378,28 @@ defmodule Prism.Generator.Web do
     zero = Keyword.fetch!(opts, :zero)
     length = fn n -> if n == 0, do: zero, else: "#{n}px" end
     {color, alpha} = shadow[:color]
-    {r, g, b} = rgb(resolve(design, :color, color))
 
     alpha =
       if opts[:alpha],
         do: :erlang.float_to_binary(alpha / 1, decimals: opts[:alpha]),
         else: number(alpha)
 
+    color =
+      case role(design, color) do
+        nil ->
+          {r, g, b} = rgb(resolve(design, :color, color))
+          "rgba(#{r}, #{g}, #{b}, #{alpha})"
+
+        role ->
+          role_css(Keyword.fetch!(opts, :prefix), role, alpha)
+      end
+
     lengths =
       [shadow[:x] || 0, shadow[:y] || 0, shadow[:blur] || 0] ++
         if(opts[:spread] == false, do: [], else: [shadow[:spread] || 0])
 
     inset = if shadow[:inset], do: "inset ", else: ""
-    "#{inset}#{Enum.map_join(lengths, " ", length)} rgba(#{r}, #{g}, #{b}, #{alpha})"
+    "#{inset}#{Enum.map_join(lengths, " ", length)} #{color}"
   end
 
   # Design text is checked by the schema; these keep the generated files well-formed for

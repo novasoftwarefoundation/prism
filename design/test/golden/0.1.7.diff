@@ -1,12 +1,21 @@
 --- 0.1.7/tailwind.preset.js
 +++ generated/tailwind.preset.js
-@@ -5,48 +5,96 @@
+@@ -5,48 +5,105 @@
   * Uses Nunito (>20px) and Nunito Sans (≤20px) variable fonts.
   */
  
 -const plugin = require("tailwindcss/plugin");
 -
  module.exports = {
++  // `dark:` utilities follow Prism's roles: the system's or browser's dark mode,
++  // unless <html data-theme="light">, and always under <html data-theme="dark">.
++  darkMode: [
++    "variant",
++    [
++      "@media (prefers-color-scheme: dark) { &:not(:where([data-theme=\"light\"], [data-theme=\"light\"] *)) }",
++      "&:where([data-theme=\"dark\"], [data-theme=\"dark\"] *)",
++    ],
++  ],
    theme: {
      colors: {
 -      // Brand colors
@@ -55,18 +64,21 @@
 +      "grey-100": "#FFFFFF",
  
 -      // Status colors
-+      // Roles: Accents
-+      primary: "#4272EF",
-+      secondary: "#FFCF60",
-+      tertiary: "#FF5E5E",
-       success: "#52BA12",
+-      success: "#52BA12",
 -      successlight: "#EBFFDF",
-       warning: "#F28D15",
+-      warning: "#F28D15",
 -      warninglight: "#FFEFDC",
-       error: "#DB1E1E",
+-      error: "#DB1E1E",
 -      errorlight: "#FFECEC",
 -      delete: "#DB1E1E",
 -      deletelight: "#FFECEC",
++      // Roles: Accents
++      primary: "rgb(var(--prism-primary) / <alpha-value>)",
++      secondary: "rgb(var(--prism-secondary) / <alpha-value>)",
++      tertiary: "rgb(var(--prism-tertiary) / <alpha-value>)",
++      success: "rgb(var(--prism-success) / <alpha-value>)",
++      warning: "rgb(var(--prism-warning) / <alpha-value>)",
++      error: "rgb(var(--prism-error) / <alpha-value>)",
  
 -      // Neutral colors
 -      black: "#000000",
@@ -78,32 +90,32 @@
 -      grey6: "#FAFAFA",
 -      white: "#FFFFFF",
 +      // Roles: On accents
-+      "on-accent": "#FFFFFF",
-+      "on-secondary": "#222222",
++      "on-accent": "rgb(var(--prism-on-accent) / <alpha-value>)",
++      "on-secondary": "rgb(var(--prism-on-secondary) / <alpha-value>)",
 +
 +      // Roles: Containers
-+      "primary-container": "#E3EAFD",
-+      "secondary-container": "#FFECC9",
-+      "tertiary-container": "#FFE9E7",
-+      "success-container": "#EBFFDF",
-+      "warning-container": "#FFEFDC",
-+      "error-container": "#FFECEC",
++      "primary-container": "rgb(var(--prism-primary-container) / <alpha-value>)",
++      "secondary-container": "rgb(var(--prism-secondary-container) / <alpha-value>)",
++      "tertiary-container": "rgb(var(--prism-tertiary-container) / <alpha-value>)",
++      "success-container": "rgb(var(--prism-success-container) / <alpha-value>)",
++      "warning-container": "rgb(var(--prism-warning-container) / <alpha-value>)",
++      "error-container": "rgb(var(--prism-error-container) / <alpha-value>)",
 +
 +      // Roles: Surfaces
-+      surface: "#FFFFFF",
-+      "surface-container-low": "#FAFAFA",
-+      "surface-container": "#F6F6F6",
-+      "surface-container-high": "#EEEEEE",
-+      "surface-bright": "#FFFFFF",
++      surface: "rgb(var(--prism-surface) / <alpha-value>)",
++      "surface-container-low": "rgb(var(--prism-surface-container-low) / <alpha-value>)",
++      "surface-container": "rgb(var(--prism-surface-container) / <alpha-value>)",
++      "surface-container-high": "rgb(var(--prism-surface-container-high) / <alpha-value>)",
++      "surface-bright": "rgb(var(--prism-surface-bright) / <alpha-value>)",
 +
 +      // Roles: Text and lines
-+      "on-surface": "#222222",
-+      "on-surface-variant": "#999999",
-+      outline: "#CCCCCC",
++      "on-surface": "rgb(var(--prism-on-surface) / <alpha-value>)",
++      "on-surface-variant": "rgb(var(--prism-on-surface-variant) / <alpha-value>)",
++      outline: "rgb(var(--prism-outline) / <alpha-value>)",
 +
 +      // Roles: Other
-+      neutral: "#666666",
-+      shadow: "#222222",
++      neutral: "rgb(var(--prism-neutral) / <alpha-value>)",
++      shadow: "rgb(var(--prism-shadow) / <alpha-value>)",
      },
      extend: {
        boxShadow: {
@@ -112,21 +124,21 @@
 -        "prism-container": "0 10px 30px 0 rgba(0, 0, 0, 0.05)",
 -        "prism-card": "0 5px 20px 0 rgba(0, 0, 0, 0.10)",
 -        "prism-text-overlay": "0 8px 16px 0 rgba(0, 0, 0, 0.30)",
-+        "prism-btn-pressed": "inset 0 4px 0 0 rgba(34, 34, 34, 0.15)",
-+        "prism-container": "0 10px 30px 0 rgba(34, 34, 34, 0.05)",
-+        "prism-card": "0 5px 20px 0 rgba(34, 34, 34, 0.10)",
-+        "prism-text-overlay": "0 8px 16px 0 rgba(34, 34, 34, 0.30)",
++        "prism-btn-pressed": "inset 0 4px 0 0 rgb(var(--prism-shadow) / 0.15)",
++        "prism-container": "0 10px 30px 0 rgb(var(--prism-shadow) / 0.05)",
++        "prism-card": "0 5px 20px 0 rgb(var(--prism-shadow) / 0.10)",
++        "prism-text-overlay": "0 8px 16px 0 rgb(var(--prism-shadow) / 0.30)",
          // Deprecated — use btn-pressed / card instead
 -        top4px: "inset 0 4px 0 0 rgba(0, 0, 0, 0.15)",
 -        top2px: "inset 0 2px 0 0 rgba(0, 0, 0, 0.15)",
 -        floating: "0px 5px 20px 0px rgba(0, 0, 0, 0.10)",
-+        top4px: "inset 0 4px 0 0 rgba(34, 34, 34, 0.15)",
-+        top2px: "inset 0 2px 0 0 rgba(34, 34, 34, 0.15)",
-+        floating: "0 5px 20px 0 rgba(34, 34, 34, 0.10)",
++        top4px: "inset 0 4px 0 0 rgb(var(--prism-shadow) / 0.15)",
++        top2px: "inset 0 2px 0 0 rgb(var(--prism-shadow) / 0.15)",
++        floating: "0 5px 20px 0 rgb(var(--prism-shadow) / 0.10)",
        },
        spacing: {
          "1px": "1px",
-@@ -102,7 +150,10 @@
+@@ -102,7 +159,10 @@
          tablehead: ["Nunito Sans", "sans-serif"],
          tablerow: ["Nunito Sans", "sans-serif"],
          bold: ["Nunito Sans", "sans-serif"],
@@ -138,7 +150,7 @@
        },
        fontSize: {
          title0: ["64px", "68px"],
-@@ -133,6 +184,8 @@
+@@ -133,6 +193,8 @@
          tablehead: ["14px", "16px"],
          tablerow: ["14px", "16px"],
          mono: ["20px", "24px"],
@@ -147,7 +159,7 @@
          quote: ["24px", "30px"],
        },
        maxHeight: {
-@@ -141,7 +194,7 @@
+@@ -141,7 +203,7 @@
      },
    },
    plugins: [
@@ -156,7 +168,7 @@
        // Utility classes
        addUtilities({
          ".h-viewport": {
-@@ -265,11 +318,20 @@
+@@ -265,11 +327,20 @@
            "font-family": "Nunito Sans, sans-serif",
            "font-weight": "700",
          },
@@ -181,33 +193,150 @@
  };
 --- 0.1.7/css/base.css
 +++ generated/css/base.css
-@@ -67,15 +67,15 @@
+@@ -2,12 +2,106 @@
+  * Prism UI - Base Styles
+  *
+  * This file contains:
++ * - The colors' custom properties, light and dark
+  * - @font-face declarations for Nunito variable fonts
+  * - Base reset/normalization
+  * - Utility classes
+  */
+ 
+ /* ==========================================================================
++   Colors
++   ========================================================================== */
++
++/* The roles, as RGB channels: rgb(var(--prism-primary)). Light by default; dark under
++   the system's or browser's dark mode, unless <html data-theme="light">, and
++   always under <html data-theme="dark">. */
++:root {
++  color-scheme: light;
++  --prism-primary: 66 114 239;
++  --prism-secondary: 255 207 96;
++  --prism-tertiary: 255 94 94;
++  --prism-success: 82 186 18;
++  --prism-warning: 242 141 21;
++  --prism-error: 219 30 30;
++  --prism-on-accent: 255 255 255;
++  --prism-on-secondary: 34 34 34;
++  --prism-primary-container: 227 234 253;
++  --prism-secondary-container: 255 236 201;
++  --prism-tertiary-container: 255 233 231;
++  --prism-success-container: 235 255 223;
++  --prism-warning-container: 255 239 220;
++  --prism-error-container: 255 236 236;
++  --prism-surface: 255 255 255;
++  --prism-surface-container-low: 250 250 250;
++  --prism-surface-container: 246 246 246;
++  --prism-surface-container-high: 238 238 238;
++  --prism-surface-bright: 255 255 255;
++  --prism-on-surface: 34 34 34;
++  --prism-on-surface-variant: 153 153 153;
++  --prism-outline: 204 204 204;
++  --prism-neutral: 102 102 102;
++  --prism-shadow: 34 34 34;
++}
++
++@media (prefers-color-scheme: dark) {
++  :root:not([data-theme="light"]) {
++    color-scheme: dark;
++    --prism-primary: 160 182 255;
++    --prism-secondary: 255 207 96;
++    --prism-tertiary: 255 137 132;
++    --prism-success: 103 208 46;
++    --prism-warning: 255 164 74;
++    --prism-error: 255 180 170;
++    --prism-on-accent: 34 34 34;
++    --prism-on-secondary: 34 34 34;
++    --prism-primary-container: 0 61 169;
++    --prism-secondary-container: 91 67 0;
++    --prism-tertiary-container: 125 0 18;
++    --prism-success-container: 30 82 0;
++    --prism-warning-container: 108 58 0;
++    --prism-error-container: 147 0 8;
++    --prism-surface: 34 34 34;
++    --prism-surface-container-low: 38 38 38;
++    --prism-surface-container: 42 42 42;
++    --prism-surface-container-high: 48 48 48;
++    --prism-surface-bright: 57 57 57;
++    --prism-on-surface: 226 226 226;
++    --prism-on-surface-variant: 153 153 153;
++    --prism-outline: 111 111 111;
++    --prism-neutral: 198 198 198;
++    --prism-shadow: 34 34 34;
++  }
++}
++
++:root[data-theme="dark"] {
++  color-scheme: dark;
++  --prism-primary: 160 182 255;
++  --prism-secondary: 255 207 96;
++  --prism-tertiary: 255 137 132;
++  --prism-success: 103 208 46;
++  --prism-warning: 255 164 74;
++  --prism-error: 255 180 170;
++  --prism-on-accent: 34 34 34;
++  --prism-on-secondary: 34 34 34;
++  --prism-primary-container: 0 61 169;
++  --prism-secondary-container: 91 67 0;
++  --prism-tertiary-container: 125 0 18;
++  --prism-success-container: 30 82 0;
++  --prism-warning-container: 108 58 0;
++  --prism-error-container: 147 0 8;
++  --prism-surface: 34 34 34;
++  --prism-surface-container-low: 38 38 38;
++  --prism-surface-container: 42 42 42;
++  --prism-surface-container-high: 48 48 48;
++  --prism-surface-bright: 57 57 57;
++  --prism-on-surface: 226 226 226;
++  --prism-on-surface-variant: 153 153 153;
++  --prism-outline: 111 111 111;
++  --prism-neutral: 198 198 198;
++  --prism-shadow: 34 34 34;
++}
++
++/* ==========================================================================
+    Font Faces
+    ========================================================================== */
+ 
+@@ -67,15 +161,15 @@
  
  /* Text shadows */
  .prism-text-shadow {
 -  text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.3);
-+  text-shadow: 0px 2px 4px rgba(34, 34, 34, 0.3);
++  text-shadow: 0px 2px 4px rgb(var(--prism-shadow) / 0.3);
  }
  
  .prism-text-shadow-md {
 -  text-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
-+  text-shadow: 0px 4px 8px rgba(34, 34, 34, 0.3);
++  text-shadow: 0px 4px 8px rgb(var(--prism-shadow) / 0.3);
  }
  
  .prism-text-shadow-lg {
 -  text-shadow: 0px 8px 16px rgba(0, 0, 0, 0.3);
-+  text-shadow: 0px 8px 16px rgba(34, 34, 34, 0.3);
++  text-shadow: 0px 8px 16px rgb(var(--prism-shadow) / 0.3);
  }
  
  .prism-text-shadow-none {
 --- 0.1.7-renamed/css/components.css
 +++ generated/css/components.css
-@@ -38,7 +38,7 @@
+@@ -30,15 +30,15 @@
+ 
+ /* Primary button - filled background */
+ .prism-button--primary {
+-  background-color: #4272ef;
+-  color: #ffffff;
++  background-color: rgb(var(--prism-primary));
++  color: rgb(var(--prism-on-accent));
+   padding: 15px 16px;
+ }
+ 
  .prism-button--primary:active {
    padding-top: 16px;
    padding-bottom: 14px;
 -  box-shadow: inset 0 4px 0 0 rgba(0, 0, 0, 0.15);
-+  box-shadow: inset 0 4px 0 0 rgba(34, 34, 34, 0.15);
++  box-shadow: inset 0 4px 0 0 rgb(var(--prism-shadow) / 0.15);
  }
  
  .prism-button--primary:disabled {
@@ -220,7 +349,7 @@
    padding: 4px 16px;
    gap: 12px;
  }
-@@ -57,7 +55,6 @@
+@@ -57,21 +55,20 @@
  .prism-button--primary.prism-button--with-icon:active {
    padding-top: 5px;
    padding-bottom: 3px;
@@ -228,16 +357,24 @@
  }
  
  /* Secondary button - outlined */
-@@ -71,7 +68,7 @@
+ .prism-button--secondary {
+   background-color: transparent;
+-  color: #4272ef;
+-  border: 2px solid #4272ef;
++  color: rgb(var(--prism-primary));
++  border: 2px solid rgb(var(--prism-primary));
+   padding: 13px 16px;
+ }
+ 
  .prism-button--secondary:active {
    padding-top: 14px;
    padding-bottom: 12px;
 -  box-shadow: inset 0 2px 0 0 rgba(0, 0, 0, 0.15);
-+  box-shadow: inset 0 2px 0 0 rgba(34, 34, 34, 0.15);
++  box-shadow: inset 0 2px 0 0 rgb(var(--prism-shadow) / 0.15);
  }
  
  .prism-button--secondary:disabled {
-@@ -81,19 +78,9 @@
+@@ -81,23 +78,13 @@
  
  /* Secondary button with icon */
  .prism-button--secondary.prism-button--with-icon {
@@ -257,7 +394,12 @@
  /* Plain button - text only, no background */
  .prism-button--plain {
    background-color: transparent;
-@@ -108,17 +95,9 @@
+-  color: #222222;
++  color: rgb(var(--prism-on-surface));
+   padding: 4px 0;
+ }
+ 
+@@ -108,21 +95,13 @@
  
  /* Plain button with icon */
  .prism-button--plain.prism-button--with-icon {
@@ -275,6 +417,11 @@
  /* Link button - looks like a text link */
  .prism-button--link {
    background-color: transparent;
+-  color: #4272ef;
++  color: rgb(var(--prism-primary));
+   text-decoration: underline;
+   padding: 0;
+   font-weight: 500;
 @@ -132,10 +111,10 @@
    text-decoration: none;
  }
@@ -282,8 +429,9 @@
 -/* Label button - for wrapping labels, minimal styling */
 +/* Text button - brand-colored text, minimal styling */
  .prism-button--text {
-   color: #4272ef;
+-  color: #4272ef;
 -  padding: 1px 16px;
++  color: rgb(var(--prism-primary));
 +  padding: 1px 0;
  }
  
@@ -294,15 +442,15 @@
  
 +/* Soft button - the tone's light color as its background */
 +.prism-button--soft {
-+  background-color: #e3eafd;
-+  color: #4272ef;
++  background-color: rgb(var(--prism-primary-container));
++  color: rgb(var(--prism-primary));
 +  padding: 15px 16px;
 +}
 +
 +.prism-button--soft:active {
 +  padding-top: 16px;
 +  padding-bottom: 14px;
-+  box-shadow: inset 0 4px 0 0 rgba(34, 34, 34, 0.15);
++  box-shadow: inset 0 4px 0 0 rgb(var(--prism-shadow) / 0.15);
 +}
 +
 +.prism-button--soft:disabled {
@@ -348,137 +496,143 @@
  
 -/* Color variants */
 -.prism-button--success {
+-  background-color: #52ba12;
+-  color: #ffffff;
 +.prism-button:not(.prism-button--loading) .prism-spinner {
 +  display: none;
-+}
-+
-+/* Tones */
-+.prism-button--primary.prism-button--success {
-   background-color: #52ba12;
-   color: #ffffff;
  }
  
 -.prism-button--warning {
-+.prism-button--secondary.prism-button--success {
-+  color: #52ba12;
-+  border-color: #52ba12;
-+}
-+
-+.prism-button--plain.prism-button--success {
-+  color: #52ba12;
-+}
-+
-+.prism-button--link.prism-button--success {
-+  color: #52ba12;
-+}
-+
-+.prism-button--text.prism-button--success {
-+  color: #52ba12;
-+}
-+
-+.prism-button--soft.prism-button--success {
-+  background-color: #ebffdf;
-+  color: #52ba12;
-+}
-+
-+.prism-button--primary.prism-button--warning {
-   background-color: #f28d15;
-   color: #ffffff;
+-  background-color: #f28d15;
+-  color: #ffffff;
++/* Tones */
++.prism-button--primary.prism-button--success {
++  background-color: rgb(var(--prism-success));
++  color: rgb(var(--prism-on-accent));
  }
  
 -.prism-button--danger,
 -.prism-button--danger {
+-  background-color: #db1e1e;
+-  color: #ffffff;
++.prism-button--secondary.prism-button--success {
++  color: rgb(var(--prism-success));
++  border-color: rgb(var(--prism-success));
+ }
+ 
++.prism-button--plain.prism-button--success {
++  color: rgb(var(--prism-success));
++}
++
++.prism-button--link.prism-button--success {
++  color: rgb(var(--prism-success));
++}
++
++.prism-button--text.prism-button--success {
++  color: rgb(var(--prism-success));
++}
++
++.prism-button--soft.prism-button--success {
++  background-color: rgb(var(--prism-success-container));
++  color: rgb(var(--prism-success));
++}
++
++.prism-button--primary.prism-button--warning {
++  background-color: rgb(var(--prism-warning));
++  color: rgb(var(--prism-on-accent));
++}
++
 +.prism-button--secondary.prism-button--warning {
-+  color: #f28d15;
-+  border-color: #f28d15;
++  color: rgb(var(--prism-warning));
++  border-color: rgb(var(--prism-warning));
 +}
 +
 +.prism-button--plain.prism-button--warning {
-+  color: #f28d15;
++  color: rgb(var(--prism-warning));
 +}
 +
 +.prism-button--link.prism-button--warning {
-+  color: #f28d15;
++  color: rgb(var(--prism-warning));
 +}
 +
 +.prism-button--text.prism-button--warning {
-+  color: #f28d15;
++  color: rgb(var(--prism-warning));
 +}
 +
 +.prism-button--soft.prism-button--warning {
-+  background-color: #ffefdc;
-+  color: #f28d15;
++  background-color: rgb(var(--prism-warning-container));
++  color: rgb(var(--prism-warning));
 +}
 +
 +.prism-button--primary.prism-button--danger {
-   background-color: #db1e1e;
-   color: #ffffff;
- }
- 
++  background-color: rgb(var(--prism-error));
++  color: rgb(var(--prism-on-accent));
++}
++
 +.prism-button--secondary.prism-button--danger {
-+  color: #db1e1e;
-+  border-color: #db1e1e;
++  color: rgb(var(--prism-error));
++  border-color: rgb(var(--prism-error));
 +}
 +
 +.prism-button--plain.prism-button--danger {
-+  color: #db1e1e;
++  color: rgb(var(--prism-error));
 +}
 +
 +.prism-button--link.prism-button--danger {
-+  color: #db1e1e;
++  color: rgb(var(--prism-error));
 +}
 +
 +.prism-button--text.prism-button--danger {
-+  color: #db1e1e;
++  color: rgb(var(--prism-error));
 +}
 +
 +.prism-button--soft.prism-button--danger {
-+  background-color: #ffecec;
-+  color: #db1e1e;
++  background-color: rgb(var(--prism-error-container));
++  color: rgb(var(--prism-error));
 +}
 +
 +.prism-button--primary.prism-button--neutral {
-+  background-color: #222222;
-+  color: #ffffff;
++  background-color: rgb(var(--prism-on-surface));
++  color: rgb(var(--prism-on-accent));
 +}
 +
 +.prism-button--secondary.prism-button--neutral {
-+  color: #222222;
-+  border-color: #222222;
++  color: rgb(var(--prism-on-surface));
++  border-color: rgb(var(--prism-on-surface));
 +}
 +
 +.prism-button--plain.prism-button--neutral {
-+  color: #222222;
++  color: rgb(var(--prism-on-surface));
 +}
 +
 +.prism-button--link.prism-button--neutral {
-+  color: #222222;
++  color: rgb(var(--prism-on-surface));
 +}
 +
 +.prism-button--text.prism-button--neutral {
-+  color: #222222;
++  color: rgb(var(--prism-on-surface));
 +}
 +
 +.prism-button--primary.prism-button--highlight {
-+  background-color: #ffcf60;
-+  color: #222222;
++  background-color: rgb(var(--prism-secondary));
++  color: rgb(var(--prism-on-secondary));
 +}
 +
 +.prism-button--secondary.prism-button--highlight {
-+  color: #ffcf60;
-+  border-color: #ffcf60;
++  color: rgb(var(--prism-secondary));
++  border-color: rgb(var(--prism-secondary));
 +}
 +
 +.prism-button--plain.prism-button--highlight {
-+  color: #ffcf60;
++  color: rgb(var(--prism-secondary));
 +}
 +
 +.prism-button--link.prism-button--highlight {
-+  color: #ffcf60;
++  color: rgb(var(--prism-secondary));
 +}
 +
 +.prism-button--text.prism-button--highlight {
-+  color: #ffcf60;
++  color: rgb(var(--prism-secondary));
 +}
 +
 +/* Sizes */
@@ -578,25 +732,41 @@
  .prism-text-field {
    display: block;
    width: 100%;
-@@ -203,35 +423,69 @@
+@@ -195,51 +415,85 @@
+   font-weight: 300;
+   font-size: 20px;
+   line-height: 30px;
+-  color: #222222;
+-  background-color: #ffffff;
+-  border: 2px solid #cccccc;
++  color: rgb(var(--prism-on-surface));
++  background-color: rgb(var(--prism-surface));
++  border: 2px solid rgb(var(--prism-outline));
+   border-radius: 0.25rem;
+   outline: none;
    transition: border-color 0.15s ease-in-out;
  }
  
 -.prism-text-field::placeholder {
+-  color: #999999;
 +.prism-text-field::placeholder,
 +.prism-text-field__input::placeholder {
-   color: #999999;
++  color: rgb(var(--prism-on-surface-variant));
  }
  
 -.prism-text-field:focus {
+-  border-color: #4272ef;
 +.prism-text-field--with-prefix {
 +  box-sizing: border-box;
 +  display: flex;
 +  align-items: stretch;
 +  padding: 0;
 +  overflow: hidden;
-+}
-+
+ }
+ 
+-.prism-text-field:disabled {
+-  color: #cccccc;
+-  background-color: #f6f6f6;
 +.prism-text-field__input {
 +  flex: 1;
 +  min-width: 0;
@@ -615,37 +785,38 @@
 +  display: flex;
 +  align-items: center;
 +  flex-shrink: 0;
-+  background-color: #fafafa;
++  background-color: rgb(var(--prism-surface-container-low));
 +  padding-left: 12px;
 +  padding-right: 12px;
-+  border-right: 1px solid #cccccc;
++  border-right: 1px solid rgb(var(--prism-outline));
 +}
 +
 +.prism-text-field:focus-within {
-   border-color: #4272ef;
- }
- 
--.prism-text-field:disabled {
++  border-color: rgb(var(--prism-primary));
++}
++
 +.prism-text-field:is(:disabled, :has(> :disabled)) {
-   color: #cccccc;
-   background-color: #f6f6f6;
++  color: rgb(var(--prism-outline));
++  background-color: rgb(var(--prism-surface-container));
    cursor: not-allowed;
  }
  
 -/* Input with error state */
 -.prism-text-field--invalid {
+-  border-color: #f28d15;
 +/* Text field with an invalid value */
 +.prism-text-field--invalid,
 +.prism-text-field.prism-text-field--invalid:focus-within,
 +.prism-text-field--inverse.prism-text-field--invalid:focus-within {
-   border-color: #f28d15;
++  border-color: rgb(var(--prism-warning));
  }
  
 -/* Input with dark background */
 -.prism-text-field--inverse:focus {
+-  border-color: #ffcf60;
 +/* Text field on a dark background */
 +.prism-text-field--inverse:focus-within {
-   border-color: #ffcf60;
++  border-color: rgb(var(--prism-secondary));
  }
  
 -/* Textarea */
@@ -657,15 +828,31 @@
    padding: 8px 12px;
    font-family: "Nunito Sans", sans-serif;
    font-weight: 300;
-@@ -250,12 +504,47 @@
-   color: #999999;
+   font-size: 20px;
+   line-height: 30px;
+-  color: #222222;
+-  background-color: #ffffff;
+-  border: 2px solid #cccccc;
++  color: rgb(var(--prism-on-surface));
++  background-color: rgb(var(--prism-surface));
++  border: 2px solid rgb(var(--prism-outline));
+   border-radius: 0.25rem;
+   outline: none;
+   resize: vertical;
+@@ -247,15 +501,50 @@
+ }
+ 
+ .prism-text-area::placeholder {
+-  color: #999999;
++  color: rgb(var(--prism-on-surface-variant));
  }
  
 -.prism-text-area:focus {
+-  border-color: #4272ef;
 +.prism-text-area--rich-text {
 +  box-sizing: border-box;
-+}
-+
+ }
+ 
 +.prism-text-area__editor {
 +  border: 0;
 +  border-radius: 0;
@@ -675,12 +862,12 @@
 +}
 +
 +.prism-text-area:focus-within {
-   border-color: #4272ef;
- }
- 
++  border-color: rgb(var(--prism-primary));
++}
++
 +.prism-text-area:is(:disabled, :has(:where(.prism-text-area__editor):disabled)) {
-+  color: #cccccc;
-+  background-color: #f6f6f6;
++  color: rgb(var(--prism-outline));
++  background-color: rgb(var(--prism-surface-container));
 +  cursor: not-allowed;
 +}
 +
@@ -688,12 +875,12 @@
 +.prism-text-area--invalid,
 +.prism-text-area.prism-text-area--invalid:focus-within,
 +.prism-text-area--inverse.prism-text-area--invalid:focus-within {
-+  border-color: #f28d15;
++  border-color: rgb(var(--prism-warning));
 +}
 +
 +/* Text area on a dark background */
 +.prism-text-area--inverse:focus-within {
-+  border-color: #ffcf60;
++  border-color: rgb(var(--prism-secondary));
 +}
 +
 +/* Text area with rich text */
@@ -707,31 +894,71 @@
     ========================================================================== */
  
  .prism-field__label {
-@@ -277,6 +566,23 @@
+@@ -264,7 +553,7 @@
+   font-weight: 700;
+   font-size: 20px;
+   line-height: 22px;
+-  color: #222222;
++  color: rgb(var(--prism-on-surface));
+   margin-bottom: 8px;
+ }
+ 
+@@ -273,10 +562,27 @@
+   font-weight: 500;
+   font-size: 14px;
+   line-height: 18px;
+-  color: #f28d15;
++  color: rgb(var(--prism-warning));
    margin-top: 4px;
  }
  
 +/* Field whose control has focus */
 +.prism-field:focus-within .prism-field__label {
-+  color: #4272ef;
++  color: rgb(var(--prism-primary));
 +}
 +
 +/* Field with an invalid value */
 +.prism-field--invalid .prism-field__label,
 +.prism-field.prism-field--invalid:focus-within .prism-field__label,
 +.prism-field--inverse.prism-field--invalid:focus-within .prism-field__label {
-+  color: #f28d15;
++  color: rgb(var(--prism-warning));
 +}
 +
 +/* Field on a dark background */
 +.prism-field--inverse:focus-within .prism-field__label {
-+  color: #ffcf60;
++  color: rgb(var(--prism-secondary));
 +}
 +
  /* ==========================================================================
     Radio Buttons
     ========================================================================== */
-@@ -332,7 +638,7 @@
+@@ -306,15 +612,15 @@
+   width: 12px;
+   height: 12px;
+   border-radius: 50%;
+-  outline: 2px solid #cccccc;
++  outline: 2px solid rgb(var(--prism-outline));
+   outline-offset: 4px;
+   cursor: pointer;
+   transition: all 0.15s ease-in-out;
+ }
+ 
+ .prism-radio__control:checked {
+-  background-color: #4272ef;
+-  outline-color: #4272ef;
++  background-color: rgb(var(--prism-primary));
++  outline-color: rgb(var(--prism-primary));
+ }
+ 
+ .prism-radio__control:disabled {
+@@ -326,13 +632,13 @@
+   font-weight: 700;
+   font-size: 16px;
+   line-height: 16px;
+-  color: #222222;
++  color: rgb(var(--prism-on-surface));
+   user-select: none;
+   margin-top: 2px;
  }
  
  /* ==========================================================================
@@ -740,7 +967,16 @@
     ========================================================================== */
  
  .prism-select {
-@@ -356,6 +662,7 @@
+@@ -350,19 +656,32 @@
+   font-weight: 300;
+   font-size: 20px;
+   line-height: 30px;
+-  color: #222222;
+-  background-color: #ffffff;
+-  border: 2px solid #cccccc;
++  color: rgb(var(--prism-on-surface));
++  background-color: rgb(var(--prism-surface));
++  border: 2px solid rgb(var(--prism-outline));
    border-radius: 0.25rem;
    outline: none;
    cursor: pointer;
@@ -748,41 +984,62 @@
    white-space: pre-wrap;
  }
  
-@@ -363,6 +670,18 @@
-   border-color: #4272ef;
+ .prism-select__field:focus {
+-  border-color: #4272ef;
++  border-color: rgb(var(--prism-primary));
  }
  
 +.prism-select__field:disabled {
-+  color: #cccccc;
-+  background-color: #f6f6f6;
++  color: rgb(var(--prism-outline));
++  background-color: rgb(var(--prism-surface-container));
 +  cursor: not-allowed;
 +}
 +
 +.prism-select__field--invalid,
 +.prism-select__field.prism-select__field--invalid:focus,
 +.prism-select--inverse .prism-select__field.prism-select__field--invalid:focus {
-+  border-color: #f28d15;
++  border-color: rgb(var(--prism-warning));
 +}
 +
  .prism-select__icon {
    position: absolute;
    right: 12px;
-@@ -379,7 +698,7 @@
+@@ -377,9 +696,9 @@
+   left: 0;
+   top: 48px;
    width: 100%;
-   background-color: #ffffff;
+-  background-color: #ffffff;
++  background-color: rgb(var(--prism-surface-bright));
    border-radius: 0.25rem;
 -  box-shadow: 0px 5px 20px 0px rgba(0, 0, 0, 0.1);
-+  box-shadow: 0px 5px 20px 0px rgba(34, 34, 34, 0.1);
++  box-shadow: 0px 5px 20px 0px rgb(var(--prism-shadow) / 0.1);
    max-height: 317px;
    overflow-y: auto;
    padding: 16px 0;
-@@ -409,13 +728,22 @@
-   color: #4272ef;
+@@ -395,27 +714,36 @@
+   font-weight: 700;
+   font-size: 18px;
+   line-height: 18px;
+-  color: #222222;
++  color: rgb(var(--prism-on-surface));
+   white-space: nowrap;
+   cursor: pointer;
+   transition: background-color 0.1s ease-in-out;
+ }
+ 
+ .prism-select__option:hover {
+-  background-color: #f6f6f6;
++  background-color: rgb(var(--prism-surface-container));
+ }
+ 
+ .prism-select__option--selected {
+-  color: #4272ef;
++  color: rgb(var(--prism-primary));
  }
  
 +/* Select on a dark background */
 +.prism-select--inverse .prism-select__field:focus {
-+  border-color: #ffcf60;
++  border-color: rgb(var(--prism-secondary));
 +}
 +
  /* ==========================================================================
@@ -818,12 +1075,12 @@
 -/* Spinner colors - use with filter for different colors */
 +/* Spinner colors */
 +.prism-spinner--accent {
-+  color: #4272ef;
++  color: rgb(var(--prism-primary));
 +}
 +
  .prism-spinner--inverse {
 -  filter: brightness(0) invert(1);
-+  color: #ffffff;
++  color: rgb(var(--prism-on-accent));
  }
  
 -.prism-spinner--accent {
@@ -845,7 +1102,7 @@
 +}
 +
 +.prism-spinner--progress .prism-spinner__track {
-+  stroke: #eeeeee;
++  stroke: rgb(var(--prism-surface-container-high));
 +}
 +
 +.prism-spinner--progress .prism-spinner__indicator {
@@ -854,47 +1111,106 @@
 +}
 +
 +.prism-spinner--inverse.prism-spinner--progress .prism-spinner__track {
-+  stroke: rgba(255, 255, 255, 0.2);
++  stroke: rgb(var(--prism-on-accent) / 0.2);
 +}
 +
  /* ==========================================================================
     Checkbox (bonus component)
     ========================================================================== */
-@@ -477,7 +837,7 @@
+@@ -456,15 +816,15 @@
+   appearance: none;
+   width: 20px;
+   height: 20px;
+-  border: 2px solid #cccccc;
++  border: 2px solid rgb(var(--prism-outline));
+   border-radius: 4px;
+   cursor: pointer;
+   transition: all 0.15s ease-in-out;
  }
  
+ .prism-checkbox:checked {
+-  background-color: #4272ef;
+-  border-color: #4272ef;
++  background-color: rgb(var(--prism-primary));
++  border-color: rgb(var(--prism-primary));
+   background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+   background-size: 100% 100%;
+   background-position: center;
+@@ -476,8 +836,18 @@
+   cursor: not-allowed;
+ }
+ 
++@media (prefers-color-scheme: dark) {
++  :root:not([data-theme="light"]) .prism-checkbox:checked {
++    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23222222' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
++  }
++}
++
++:root[data-theme="dark"] .prism-checkbox:checked {
++  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23222222' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
++}
++
  /* ==========================================================================
 -   Tags / Badges
 +   Tags
     ========================================================================== */
  
  /* Base tag styles - colored label with background opacity */
-@@ -502,7 +862,7 @@
+@@ -486,7 +856,7 @@
+   align-items: center;
+   justify-content: center;
+   border-radius: 0.25rem;
+-  background-color: #ffffff;
++  background-color: rgb(var(--prism-surface));
+ }
+ 
+ .prism-tag__label {
+@@ -502,48 +872,49 @@
    line-height: 16px;
  }
  
 -/* Primary tag (default) */
 +/* Accent tag (default) */
  .prism-tag--accent .prism-tag__label {
-   background-color: rgba(66, 114, 239, 0.2);
-   color: #4272ef;
-@@ -520,30 +880,31 @@
-   color: #f28d15;
+-  background-color: rgba(66, 114, 239, 0.2);
+-  color: #4272ef;
++  background-color: rgb(var(--prism-primary) / 0.2);
++  color: rgb(var(--prism-primary));
+ }
+ 
+ /* Success tag */
+ .prism-tag--success .prism-tag__label {
+-  background-color: rgba(82, 186, 18, 0.2);
+-  color: #52ba12;
++  background-color: rgb(var(--prism-success) / 0.2);
++  color: rgb(var(--prism-success));
+ }
+ 
+ /* Warning tag */
+ .prism-tag--warning .prism-tag__label {
+-  background-color: rgba(242, 141, 21, 0.2);
+-  color: #f28d15;
++  background-color: rgb(var(--prism-warning) / 0.2);
++  color: rgb(var(--prism-warning));
  }
  
 -/* Error/Danger tag */
 -.prism-tag--danger .prism-tag__label,
 +/* Danger tag */
  .prism-tag--danger .prism-tag__label {
-   background-color: rgba(219, 30, 30, 0.2);
-   color: #db1e1e;
+-  background-color: rgba(219, 30, 30, 0.2);
+-  color: #db1e1e;
++  background-color: rgb(var(--prism-error) / 0.2);
++  color: rgb(var(--prism-error));
  }
  
 -/* Secondary tag */
 +/* Neutral tag */
  .prism-tag--neutral .prism-tag__label {
-   background-color: rgba(153, 153, 153, 0.2);
-   color: #666666;
+-  background-color: rgba(153, 153, 153, 0.2);
+-  color: #666666;
++  background-color: rgb(var(--prism-on-surface-variant) / 0.2);
++  color: rgb(var(--prism-neutral));
  }
  
  /* ==========================================================================
@@ -917,36 +1233,44 @@
    border-radius: 0.25rem;
    font-family: "Nunito Sans", sans-serif;
    font-weight: 600;
-@@ -551,42 +912,44 @@
+@@ -551,42 +922,44 @@
    line-height: 16px;
  }
  
 -/* Info alert (default) */
 +/* Info message bar (default) */
  .prism-message-bar--info {
-   background-color: rgba(66, 114, 239, 0.15);
-   color: #4272ef;
+-  background-color: rgba(66, 114, 239, 0.15);
+-  color: #4272ef;
++  background-color: rgb(var(--prism-primary) / 0.15);
++  color: rgb(var(--prism-primary));
  }
  
 -/* Success alert */
 +/* Success message bar */
  .prism-message-bar--success {
-   background-color: rgba(82, 186, 18, 0.15);
-   color: #52ba12;
+-  background-color: rgba(82, 186, 18, 0.15);
+-  color: #52ba12;
++  background-color: rgb(var(--prism-success) / 0.15);
++  color: rgb(var(--prism-success));
  }
  
 -/* Warning alert */
 +/* Warning message bar */
  .prism-message-bar--warning {
-   background-color: rgba(242, 141, 21, 0.15);
-   color: #f28d15;
+-  background-color: rgba(242, 141, 21, 0.15);
+-  color: #f28d15;
++  background-color: rgb(var(--prism-warning) / 0.15);
++  color: rgb(var(--prism-warning));
  }
  
 -/* Error alert */
 +/* Danger message bar */
  .prism-message-bar--danger {
-   background-color: rgba(219, 30, 30, 0.15);
-   color: #db1e1e;
+-  background-color: rgba(219, 30, 30, 0.15);
+-  color: #db1e1e;
++  background-color: rgb(var(--prism-error) / 0.15);
++  color: rgb(var(--prism-error));
  }
  
  /* ==========================================================================
@@ -968,29 +1292,35 @@
    border-radius: 50%;
    font-family: "Nunito Sans", sans-serif;
    font-weight: 700;
-@@ -595,20 +958,54 @@
+@@ -595,20 +968,54 @@
    font-variant-numeric: tabular-nums;
  }
  
 -/* Inactive state (default) */
 +/* Incomplete step (default) */
  .prism-step-indicator--incomplete {
-   background-color: #eeeeee;
-   color: #999999;
+-  background-color: #eeeeee;
+-  color: #999999;
++  background-color: rgb(var(--prism-surface-container-high));
++  color: rgb(var(--prism-on-surface-variant));
  }
  
 -/* Active state */
 +/* Current step */
  .prism-step-indicator--current {
-   background-color: #4272ef;
-   color: #ffffff;
+-  background-color: #4272ef;
+-  color: #ffffff;
++  background-color: rgb(var(--prism-primary));
++  color: rgb(var(--prism-on-accent));
  }
  
 -/* Completed state */
 +/* Complete step */
  .prism-step-indicator--complete {
-   background-color: #52ba12;
-   color: #ffffff;
+-  background-color: #52ba12;
+-  color: #ffffff;
++  background-color: rgb(var(--prism-success));
++  color: rgb(var(--prism-on-accent));
  }
 +
 +/* ==========================================================================
@@ -1010,8 +1340,8 @@
 +  overflow: hidden;
 +  width: 120px;
 +  height: 90px;
-+  background-color: #eeeeee;
-+  border: 2px solid #eeeeee;
++  background-color: rgb(var(--prism-surface-container-high));
++  border: 2px solid rgb(var(--prism-surface-container-high));
 +}
 +
 +.prism-image-picker__preview > img {

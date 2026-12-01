@@ -3,10 +3,104 @@
  * Prism UI - Base Styles
  *
  * This file contains:
+ * - The colors' custom properties, light and dark
  * - @font-face declarations for Nunito variable fonts
  * - Base reset/normalization
  * - Utility classes
  */
+
+/* ==========================================================================
+   Colors
+   ========================================================================== */
+
+/* The roles, as RGB channels: rgb(var(--prism-primary)). Light by default; dark under
+   the system's or browser's dark mode, unless <html data-theme="light">, and
+   always under <html data-theme="dark">. */
+:root {
+  color-scheme: light;
+  --prism-primary: 66 114 239;
+  --prism-secondary: 255 207 96;
+  --prism-tertiary: 255 94 94;
+  --prism-success: 82 186 18;
+  --prism-warning: 242 141 21;
+  --prism-error: 219 30 30;
+  --prism-on-accent: 255 255 255;
+  --prism-on-secondary: 34 34 34;
+  --prism-primary-container: 227 234 253;
+  --prism-secondary-container: 255 236 201;
+  --prism-tertiary-container: 255 233 231;
+  --prism-success-container: 235 255 223;
+  --prism-warning-container: 255 239 220;
+  --prism-error-container: 255 236 236;
+  --prism-surface: 255 255 255;
+  --prism-surface-container-low: 250 250 250;
+  --prism-surface-container: 246 246 246;
+  --prism-surface-container-high: 238 238 238;
+  --prism-surface-bright: 255 255 255;
+  --prism-on-surface: 34 34 34;
+  --prism-on-surface-variant: 153 153 153;
+  --prism-outline: 204 204 204;
+  --prism-neutral: 102 102 102;
+  --prism-shadow: 34 34 34;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --prism-primary: 160 182 255;
+    --prism-secondary: 255 207 96;
+    --prism-tertiary: 255 137 132;
+    --prism-success: 103 208 46;
+    --prism-warning: 255 164 74;
+    --prism-error: 255 180 170;
+    --prism-on-accent: 34 34 34;
+    --prism-on-secondary: 34 34 34;
+    --prism-primary-container: 0 61 169;
+    --prism-secondary-container: 91 67 0;
+    --prism-tertiary-container: 125 0 18;
+    --prism-success-container: 30 82 0;
+    --prism-warning-container: 108 58 0;
+    --prism-error-container: 147 0 8;
+    --prism-surface: 34 34 34;
+    --prism-surface-container-low: 38 38 38;
+    --prism-surface-container: 42 42 42;
+    --prism-surface-container-high: 48 48 48;
+    --prism-surface-bright: 57 57 57;
+    --prism-on-surface: 226 226 226;
+    --prism-on-surface-variant: 153 153 153;
+    --prism-outline: 111 111 111;
+    --prism-neutral: 198 198 198;
+    --prism-shadow: 34 34 34;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --prism-primary: 160 182 255;
+  --prism-secondary: 255 207 96;
+  --prism-tertiary: 255 137 132;
+  --prism-success: 103 208 46;
+  --prism-warning: 255 164 74;
+  --prism-error: 255 180 170;
+  --prism-on-accent: 34 34 34;
+  --prism-on-secondary: 34 34 34;
+  --prism-primary-container: 0 61 169;
+  --prism-secondary-container: 91 67 0;
+  --prism-tertiary-container: 125 0 18;
+  --prism-success-container: 30 82 0;
+  --prism-warning-container: 108 58 0;
+  --prism-error-container: 147 0 8;
+  --prism-surface: 34 34 34;
+  --prism-surface-container-low: 38 38 38;
+  --prism-surface-container: 42 42 42;
+  --prism-surface-container-high: 48 48 48;
+  --prism-surface-bright: 57 57 57;
+  --prism-on-surface: 226 226 226;
+  --prism-on-surface-variant: 153 153 153;
+  --prism-outline: 111 111 111;
+  --prism-neutral: 198 198 198;
+  --prism-shadow: 34 34 34;
+}
 
 /* ==========================================================================
    Font Faces
@@ -68,15 +162,15 @@
 
 /* Text shadows */
 .prism-text-shadow {
-  text-shadow: 0px 2px 4px rgba(34, 34, 34, 0.3);
+  text-shadow: 0px 2px 4px rgb(var(--prism-shadow) / 0.3);
 }
 
 .prism-text-shadow-md {
-  text-shadow: 0px 4px 8px rgba(34, 34, 34, 0.3);
+  text-shadow: 0px 4px 8px rgb(var(--prism-shadow) / 0.3);
 }
 
 .prism-text-shadow-lg {
-  text-shadow: 0px 8px 16px rgba(34, 34, 34, 0.3);
+  text-shadow: 0px 8px 16px rgb(var(--prism-shadow) / 0.3);
 }
 
 .prism-text-shadow-none {

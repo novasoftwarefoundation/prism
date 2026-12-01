@@ -1,11 +1,11 @@
 <%= doc_block(web.preset_doc) %>module.exports = {
-  theme: {
+<%= preset_dark_mode(design) %>  theme: {
     colors: {
-<%= preset_colors(design) %>
+<%= preset_colors(design, web) %>
     },
     extend: {
       boxShadow: {
-<%= preset_shadows(design) %>
+<%= preset_shadows(design, web) %>
       },
       spacing: {
 <%= preset_spacing(design) %>
