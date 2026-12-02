@@ -22,9 +22,9 @@ defmodule Prism.Design.PhoenixTest do
 
   defp in_css?(class), do: @css =~ ~r/\.#{Regex.escape(class)}(?![\w-])/
 
-  test "Prism's design compiles into a component per design component" do
+  test "Prism's design compiles into a component per design component but the native-only ones" do
     assert Enum.sort(Map.keys(UI.__components__())) ==
-             Enum.sort(Enum.map(@design.components, & &1.name))
+             Enum.sort(for c <- @design.components, !c.native, do: c.name)
   end
 
   test "a button's classes are classes of the generated components.css" do

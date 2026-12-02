@@ -42,6 +42,7 @@ defmodule Prism.Generator.Web do
   """
   def files(%{tokens: tokens, web: web} = design) do
     unless web, do: raise(ArgumentError, "the design has no `web` declaration")
+    design = without_native(design)
 
     components =
       case design.components do
@@ -54,6 +55,13 @@ defmodule Prism.Generator.Web do
       {"css/base.css", base_css(tokens, web), design.tokens_file}
     ] ++ components
   end
+
+  @doc """
+  The design without its native-only components (`native: true`), which the
+  web, React, Phoenix and design-tool targets leave out (ADR 0017).
+  """
+  def without_native(design),
+    do: %{design | components: Enum.reject(design.components, &Map.get(&1, :native))}
 
   # ------------------------------------------------------------- tokens
 

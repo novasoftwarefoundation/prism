@@ -30,9 +30,13 @@ import org.novasoftwarefoundation.prism.PrismField
 import org.novasoftwarefoundation.prism.PrismMessageBar
 import org.novasoftwarefoundation.prism.PrismRadio
 import org.novasoftwarefoundation.prism.PrismSelect
+import org.novasoftwarefoundation.prism.PrismNavigationBar
+import org.novasoftwarefoundation.prism.PrismNavigationBarItem
 import org.novasoftwarefoundation.prism.PrismStepIndicator
 import org.novasoftwarefoundation.prism.PrismStepIndicatorStatus
 import org.novasoftwarefoundation.prism.PrismTag
+import org.novasoftwarefoundation.prism.PrismTab
+import org.novasoftwarefoundation.prism.PrismTabRow
 import org.novasoftwarefoundation.prism.PrismTextArea
 import org.novasoftwarefoundation.prism.PrismTextField
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -70,6 +74,21 @@ class FontScaleTest(private val name: String) {
             // Wider than its circle at 200%: the circle must grow, not cut it off.
             "step indicator" to {
                 PrismStepIndicator(status = PrismStepIndicatorStatus.Current) { Text(STEP) }
+            },
+            "tab" to {
+                PrismTabRow(selectedTabIndex = 0) {
+                    PrismTab(selected = true, onClick = {}) { Text(TEXT) }
+                }
+            },
+            "navigation bar item" to {
+                PrismNavigationBar {
+                    PrismNavigationBarItem(
+                        selected = true,
+                        onClick = {},
+                        icon = { Box(Modifier.width(24.dp)) },
+                        label = { Text(TEXT) },
+                    )
+                }
             },
         )
 

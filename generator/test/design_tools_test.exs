@@ -302,11 +302,13 @@ defmodule Prism.Generator.DesignToolsTest do
       refute svg =~ ~r/<rect [^>]*rx="6"/
     end
 
-    test "draws every kind of component the targets know" do
+    test "draws every kind of component the targets know, and no native-only one" do
       svg = svg(ExampleComponents.__schema__())
 
-      for c <- ExampleComponents.__schema__().components,
-          do: assert(svg =~ ~s(<g id="component/#{String.replace(to_string(c.name), "_", "-")}">))
+      for c <- ExampleComponents.__schema__().components do
+        id = ~s(<g id="component/#{String.replace(to_string(c.name), "_", "-")}">)
+        if c.native, do: refute(svg =~ id), else: assert(svg =~ id)
+      end
 
       # The button's spinner shows while it is loading, in the button's color.
       assert svg =~ ~s(<g id="button/primary/loading">)

@@ -101,8 +101,8 @@ defmodule Prism.Generator.PhoenixTest do
                norm(~s(<span class="kit-step-indicator">1</span>))
     end
 
-    test "is a function of the app's module, one per design component" do
-      names = for c <- ExampleComponents.__schema__().components, do: c.name
+    test "is a function of the app's module, one per design component but the native-only ones" do
+      names = for c <- ExampleComponents.__schema__().components, !c.native, do: c.name
       assert Enum.sort(Map.keys(Kit.__components__())) == Enum.sort(names)
     end
   end

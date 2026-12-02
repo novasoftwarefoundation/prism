@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +65,8 @@ internal fun LibraryReadme(
     var choice by remember { mutableStateOf("yes") }
     var open by remember { mutableStateOf(false) }
     var country by remember { mutableStateOf(countries.first()) }
+    var tab by remember { mutableStateOf("home") }
+    var page by remember { mutableStateOf(0) }
 
     PrismButton(onClick = save, variant = PrismButtonVariant.Primary, loading = saving) {
         Text("Save")
@@ -120,6 +123,20 @@ internal fun LibraryReadme(
         preview = { Image(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) },
         button = { PrismButton(onClick = pick, variant = PrismButtonVariant.Secondary) { Text("Choose") } },
     )
+
+    PrismNavigationBar {
+        PrismNavigationBarItem(
+            selected = tab == "home",
+            onClick = { tab = "home" },
+            icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+            label = { Text("Home") },
+        )
+    }
+
+    PrismTabRow(selectedTabIndex = page) {
+        PrismTab(selected = page == 0, onClick = { page = 0 }) { Text("Profile") }
+        PrismTab(selected = page == 1, onClick = { page = 1 }) { Text("Payouts") }
+    }
 
     val looks = PrismButtonLooks(PrismButtonVariant.Primary, pressed = true).root
     PrismLookBox(looks) { Text("Mine") }

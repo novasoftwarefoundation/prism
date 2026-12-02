@@ -105,6 +105,7 @@ defmodule Prism.Generator.React do
   each body.
   """
   def files(design) do
+    design = Prism.Generator.Web.without_native(design)
     specs = Elements.components(design, "the React target")
     if specs == [], do: raise(ArgumentError, "the design has no components")
     Enum.each(specs, &check!/1)

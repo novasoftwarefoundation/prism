@@ -100,6 +100,22 @@ PrismImagePicker(
     preview = { Image(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) },
     button = { PrismButton(onClick = pick, variant = PrismButtonVariant.Secondary) { Text("Choose") } },
 )
+
+// The app's bottom navigation: Material's NavigationBar and its items, in the design's colors.
+PrismNavigationBar {
+    PrismNavigationBarItem(
+        selected = tab == "home",
+        onClick = { tab = "home" },
+        icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+        label = { Text("Home") },
+    )
+}
+
+// Tabs at the top of a page: Material's PrimaryTabRow and its tabs.
+PrismTabRow(selectedTabIndex = page) {
+    PrismTab(selected = page == 0, onClick = { page = 0 }) { Text("Profile") }
+    PrismTab(selected = page == 1, onClick = { page = 1 }) { Text("Payouts") }
+}
 ```
 
 | Component | Compose |
@@ -112,6 +128,8 @@ PrismImagePicker(
 | Radio group, radio | `PrismRadioGroup { … }`, its radios in a row, its content `RowScope` (it was `ColumnScope` in 0.6.0) (`Modifier.selectableGroup`), `PrismRadio(checked, onClick) { label }` (`Modifier.selectable`) |
 | Select | `PrismSelect(expanded, onExpandedChange, label =) { Option(…) { … } }`, on `ExposedDropdownMenuBox` |
 | Image picker | `PrismImagePicker(preview =, button =)` |
+| Navigation bar | `PrismNavigationBar { PrismNavigationBarItem(selected, onClick, icon =, label =) }`, on Material's `NavigationBar` and `NavigationBarItem` |
+| Tabs | `PrismTabRow(selectedTabIndex) { PrismTab(selected, onClick) { text } }`, on Material's `PrimaryTabRow` and `Tab` |
 | Tag, message bar, step indicator | `PrismTag(tone =)`, `PrismMessageBar(tone =)`, `PrismStepIndicator(status =)` |
 
 - **Variants** are enum classes of the design's values (`PrismButtonVariant.Primary`, `PrismButtonTone.Danger`, `PrismSpinnerSize.Size16`), with the design's defaults: a button's tone is `Accent`, a spinner's size `Size24`, a tag's tone `Accent`, a message bar's `Info`, a step indicator's `Incomplete`. A button's variant and a spinner's color have none (`null`).
@@ -121,6 +139,8 @@ PrismImagePicker(
 - **A field** takes its label as text and gives it to its control for TalkBack: the text field, text area or select inside it is read with the label, and the label is no stop of its own. A control of the app's own takes it with `Modifier.prismFieldControl()`. The error message is a slot and a polite live region, so TalkBack reads it when it appears. Up to 0.8.0 the label was a slot: `label = { Text("Email") }` is now `label = "Email"`.
 - **A spinner** has progress semantics, so TalkBack reads its value; name it with `Modifier.semantics { contentDescription = "Uploading" }`.
 - **An image picker's preview** shows the app's image cropped to it: `Modifier.fillMaxSize()` and `ContentScale.Crop`.
+- **A navigation bar** is Material's, with the design's container color, the items' colors selected or not, the selected item's pill (`primarylight`) and the items' label type. Its layout, height and insets stay Material's.
+- **Tabs** are Material's `PrimaryTabRow` with the design's container color, a line under the selected tab across its width and a divider along the bottom, its tabs Material's `Tab` with the design's colors and type; Material keeps their height and padding.
 - **Each component's looks** are data too: `PrismButtonLooks(PrismButtonVariant.Primary, pressed = true).root` is the `PrismLook` the button draws, for a composable of the app's own. `Modifier.prismBox(look)`, `PrismText(look) { … }` and `PrismLookBox(look) { … }` draw a look on any content.
 
 ## Tokens
