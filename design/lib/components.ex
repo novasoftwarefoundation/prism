@@ -490,4 +490,46 @@ defmodule Prism.Design.Components do
       end
     end
   end
+
+  # The app's bottom navigation, native only: the apps' design has it, the web has none
+  # yet (ADR 0017). On iOS it is the system's tab bar, which takes only the selected
+  # item's color, as its tint: its background, the capsule behind the selected item and
+  # its labels' type stay the system's. On Android it is Material's navigation bar. "Read
+  # from the design" here and in the tabs means Figma's Design system file:
+  # https://www.figma.com/design/RXKuvMFGz3Eln5MNPJ1q6a/Design-system?node-id=1-444
+  component :navigation_bar, native: true do
+    # Read from the design: a white bar on Android.
+    style background: :white
+
+    # An item's icon and label. Read from the design: labels of 12/16, for which
+    # captionsmall (12/14) is the closest typography; on iOS the system keeps its own
+    # label type and its unselected color, which grey1 is close to.
+    part :item, foreground: :grey1, typography: :captionsmall, transition: @motion do
+      state :selected, foreground: :primary
+    end
+
+    # Read from the design: the pill behind the selected item's icon on Android.
+    part :indicator, background: :primarylight, radius: :full
+  end
+
+  # A row of tabs at the top of a page (the account page's Profile, Payouts, …), native
+  # only (ADR 0017). Read from the design: on iOS the selected tab is a pill in a track
+  # with 2 around it; on Android a line under it, above a divider, in Material's tab row,
+  # whose tabs keep Material's height and padding.
+  component :tabs, native: true, ios: [radius: :full, padding: [y: 2, x: 2]] do
+    style background: :grey5
+
+    # Read from the design: labels of about 15 on iOS and 14 on Android; the tags'
+    # pair of the subhead font and 14/16 is the closest. The tab's height on iOS is 28.
+    part :tab,
+      foreground: :grey2,
+      typography: [font: :subhead, text: :tablehead],
+      transition: @motion,
+      ios: [padding: [y: 6, x: 12]] do
+      state :selected, foreground: :white, android: [foreground: :primary]
+    end
+
+    part :indicator, background: :primary, ios: [radius: :full], android: [height: 2]
+    part :divider, android: [background: :grey3, height: 1]
+  end
 end

@@ -15,6 +15,8 @@ defmodule Prism.Generator.Kotlin.Components do
   | `select` | `MSelect`, on Material's `ExposedDropdownMenuBox` | `MSelect(expanded, onExpandedChange, label = { Text(choice) }) { Option(…) { … } }` |
   | `image_picker` | `MImagePicker`, a row | `MImagePicker(preview = { Image(…) }, button = { MButton(…) { … } })` |
   | `tag`, `message_bar`, `step_indicator` | a box each | `MTag(tone = MTagTone.Success) { Text("Done") }` |
+  | `navigation_bar` | `MNavigationBar`, `MNavigationBarItem`, on Material's `NavigationBar` and `NavigationBarItem` | `MNavigationBar { MNavigationBarItem(selected, onClick, icon = { Icon(…) }, label = { Text("Home") }) }` |
+  | `tabs` | `MTabRow`, `MTab`, on Material's `PrimaryTabRow` and `Tab` | `MTabRow(selectedTabIndex) { MTab(selected, onClick) { Text("Profile") } }` |
 
   Like the Swift target, it knows the components by name, and their parts; a
   component, part or value it doesn't know fails generation.
@@ -74,7 +76,13 @@ defmodule Prism.Generator.Kotlin.Components do
   tabular numbers; a field, a text field, a select and a message bar take the
   width they are given, as the web's block elements do. A look's colors and
   opacity animate over its transition; a move in the same update happens at
-  once, as Compose lays out.
+  once, as Compose lays out. A navigation bar and tabs are Material's
+  `NavigationBar` and `PrimaryTabRow`, which keep their layout, indicator
+  motion and semantics: the bar takes the container color, the items' colors
+  selected or not and the indicator's color, its labels the item's type; the
+  row takes the container color, draws the indicator under the selected tab
+  across its width and the divider as their looks, and its tabs take the tab's
+  colors and type.
   """
 
   alias Prism.Generator.Kotlin
@@ -93,7 +101,9 @@ defmodule Prism.Generator.Kotlin.Components do
     :tag,
     :message_bar,
     :step_indicator,
-    :image_picker
+    :image_picker,
+    :navigation_bar,
+    :tabs
   ]
 
   @parts %{
@@ -103,7 +113,9 @@ defmodule Prism.Generator.Kotlin.Components do
     radio: [:control, :label],
     select: [:field, :icon, :listbox, :option],
     tag: [:label],
-    image_picker: [:preview]
+    image_picker: [:preview],
+    navigation_bar: [:item, :indicator],
+    tabs: [:tab, :indicator, :divider]
   }
 
   # The parts that are another component the app draws itself, in the part's place.
@@ -235,6 +247,13 @@ defmodule Prism.Generator.Kotlin.Components do
     {~r/\bLocalContentColor\b/, "androidx.compose.material3.LocalContentColor"},
     {~r/\bLocalTextStyle\b/, "androidx.compose.material3.LocalTextStyle"},
     {~r/\bMenuDefaults\b/, "androidx.compose.material3.MenuDefaults"},
+    {~r/\bNavigationBar\(/, "androidx.compose.material3.NavigationBar"},
+    {~r/\bNavigationBarDefaults\b/, "androidx.compose.material3.NavigationBarDefaults"},
+    {~r/\bNavigationBarItem\(/, "androidx.compose.material3.NavigationBarItem"},
+    {~r/\bNavigationBarItemDefaults\b/, "androidx.compose.material3.NavigationBarItemDefaults"},
+    {~r/\bPrimaryTabRow\(/, "androidx.compose.material3.PrimaryTabRow"},
+    {~r/\bTab\(/, "androidx.compose.material3.Tab"},
+    {~r/\bTabRowDefaults\b/, "androidx.compose.material3.TabRowDefaults"},
     {~r/@Composable/, "androidx.compose.runtime.Composable"},
     {~r/\bCompositionLocalProvider\b/, "androidx.compose.runtime.CompositionLocalProvider"},
     {~r/\bImmutable\b/, "androidx.compose.runtime.Immutable"},
@@ -549,9 +568,9 @@ defmodule Prism.Generator.Kotlin.Components do
     {"#{ctx.m}#{Kotlin.pascal(c.name)}Looks(", args}
   end
 
-  defp val_looks(ctx, c, spec, given, indent \\ "    ") do
+  defp val_looks(ctx, c, spec, given, indent \\ "    ", name \\ "looks") do
     {head, args} = looks_call(ctx, c, spec, given)
-    Kotlin.fill(indent, "val looks = #{head}", args, ")") <> "\n"
+    Kotlin.fill(indent, "val #{name} = #{head}", args, ")") <> "\n"
   end
 
   defp params(head, own, tail) do
@@ -1326,6 +1345,133 @@ defmodule Prism.Generator.Kotlin.Components do
     """
   end
 
+  # Material's bar and items, which keep their layout, indicator and semantics, with the
+  # design's container color, the item's colors selected or not, the indicator's color and
+  # the item's type on the label.
+  defp kind(ctx, _design, %{name: :navigation_bar} = c, spec) do
+    m = ctx.m
+    selected = Enum.find(spec.states, &(&1.kind == {:part_state, :item, :selected}))
+    args = own(c, spec, [selected && selected.name])
+    given = fn value -> if selected, do: %{selected.name => value}, else: %{} end
+    item = fn looks -> "#{part_look(ctx, c, :item) |> String.replace("looks.", "#{looks}.")}" end
+    indicator = part_look(ctx, c, :indicator)
+
+    """
+    /**
+     * #{String.capitalize(article(c.name))}: Material's `NavigationBar` in the design's container
+     * color. Its items are `#{m}NavigationBarItem`s.
+     *
+     * ```
+     * #{m}NavigationBar {
+     *     #{m}NavigationBarItem(
+     *         selected = tab == Tab.Home,
+     *         onClick = { tab = Tab.Home },
+     *         icon = { Icon(…) },
+     *         label = { Text("Home") },
+     *     )
+     * }
+     * ```
+     */
+    @Composable
+    public fun #{m}NavigationBar(
+    #{params(["modifier: Modifier = Modifier"], args, ["content: @Composable RowScope.() -> Unit"])}) {
+    #{val_looks(ctx, c, spec, given.("false"))}    NavigationBar(
+            modifier = modifier,
+            containerColor = looks.root.background ?: NavigationBarDefaults.containerColor,
+            content = content,
+        )
+    }
+
+    /**
+     * An item of #{article(c.name)}: Material's `NavigationBarItem`, its icon and label in the
+     * item's color, selected or not, the selected one's icon on the indicator, its label in the
+     * item's type.
+     */
+    @Composable
+    public fun RowScope.#{m}NavigationBarItem(
+    #{params(["selected: Boolean", "onClick: () -> Unit", "icon: @Composable () -> Unit", "modifier: Modifier = Modifier"], args, ["enabled: Boolean = true", "label: (@Composable () -> Unit)? = null", "alwaysShowLabel: Boolean = true", interaction_param()])}) {
+    #{val_looks(ctx, c, spec, given.("selected"))}#{val_looks(ctx, c, spec, given.("true"), "    ", "on")}#{val_looks(ctx, c, spec, given.("false"), "    ", "off")}    NavigationBarItem(
+            selected = selected,
+            onClick = onClick,
+            icon = icon,
+            modifier = modifier,
+            enabled = enabled,
+            label = label?.let { content -> @Composable { #{m}Text(#{item.("looks")}.animated(), content) } },
+            alwaysShowLabel = alwaysShowLabel,
+            colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = #{item.("on")}.foreground ?: Color.Unspecified,
+                selectedTextColor = #{item.("on")}.foreground ?: Color.Unspecified,
+                indicatorColor = #{indicator}.background ?: Color.Unspecified,
+                unselectedIconColor = #{item.("off")}.foreground ?: Color.Unspecified,
+                unselectedTextColor = #{item.("off")}.foreground ?: Color.Unspecified,
+            ),
+            interactionSource = interactionSource,
+        )
+    }
+    """
+  end
+
+  # Material's tab row and tabs, which keep their layout, scrolling of the indicator and
+  # semantics, with the design's container color, the indicator and the divider drawn as
+  # their looks, and the tab's colors, selected or not, and type.
+  defp kind(ctx, _design, %{name: :tabs} = c, spec) do
+    m = ctx.m
+    selected = Enum.find(spec.states, &(&1.kind == {:part_state, :tab, :selected}))
+    args = own(c, spec, [selected && selected.name])
+    given = fn value -> if selected, do: %{selected.name => value}, else: %{} end
+    tab = fn looks -> "#{part_look(ctx, c, :tab) |> String.replace("looks.", "#{looks}.")}" end
+
+    """
+    /**
+     * A row of tabs: Material's `PrimaryTabRow` in the design's container color, the indicator
+     * under the selected tab across its width, and the divider along the bottom. Its tabs are
+     * `#{m}Tab`s.
+     *
+     * ```
+     * #{m}TabRow(selectedTabIndex = tab.ordinal) {
+     *     #{m}Tab(selected = tab == Tab.Profile, onClick = { tab = Tab.Profile }) { Text("Profile") }
+     * }
+     * ```
+     */
+    @Composable
+    public fun #{m}TabRow(
+    #{params(["selectedTabIndex: Int", "modifier: Modifier = Modifier"], args, ["tabs: @Composable () -> Unit"])}) {
+    #{val_looks(ctx, c, spec, given.("false"))}    PrimaryTabRow(
+            selectedTabIndex = selectedTabIndex,
+            modifier = modifier,
+            containerColor = looks.root.background ?: TabRowDefaults.primaryContainerColor,
+            indicator = {
+                Box(
+                    Modifier.tabIndicatorOffset(selectedTabIndex, matchContentSize = false)
+                        .#{ctx.lower}Box(#{part_look(ctx, c, :indicator)}),
+                )
+            },
+            divider = { Box(Modifier.fillMaxWidth().#{ctx.lower}Box(#{part_look(ctx, c, :divider)})) },
+            tabs = tabs,
+        )
+    }
+
+    /**
+     * A tab of a row of tabs: Material's `Tab`, its text in the tab's color, selected or not,
+     * and type.
+     */
+    @Composable
+    public fun #{m}Tab(
+    #{params(["selected: Boolean", "onClick: () -> Unit", "modifier: Modifier = Modifier"], args, ["enabled: Boolean = true", interaction_param(), "text: @Composable () -> Unit"])}) {
+    #{val_looks(ctx, c, spec, given.("selected"))}#{val_looks(ctx, c, spec, given.("true"), "    ", "on")}#{val_looks(ctx, c, spec, given.("false"), "    ", "off")}    Tab(
+            selected = selected,
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            text = { #{m}Text(#{tab.("looks")}.animated(), text) },
+            selectedContentColor = #{tab.("on")}.foreground ?: LocalContentColor.current,
+            unselectedContentColor = #{tab.("off")}.foreground ?: LocalContentColor.current,
+            interactionSource = interactionSource,
+        )
+    }
+    """
+  end
+
   # The look of a part that is a spinner: the spinner's own look with the variants the
   # part picks, and the component's changes to the part over it.
   defp spinner_look(ctx, design, part, look) do
@@ -1349,6 +1495,9 @@ defmodule Prism.Generator.Kotlin.Components do
   end
 
   defp words(name), do: name |> to_string() |> String.replace("_", " ")
+
+  # A component named by a plural (`tabs`) takes no article.
+  defp article(:tabs), do: "tabs"
 
   defp article(name) do
     w = words(name)

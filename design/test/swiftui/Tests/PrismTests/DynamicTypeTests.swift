@@ -80,6 +80,14 @@ struct DynamicTypeTests {
                     PrismImagePicker { Color.gray } button: {
                         Button("Choose") {}.buttonStyle(.prism(.primary))
                     })),
+            Sample(
+                name: "tabs", text: "Payouts", look: PrismTabsLooks().tab,
+                view: AnyView(
+                    PrismTabs(selection: .constant("Profile")) {
+                        Text("Profile").tag("Profile")
+                        Text("Payouts").tag("Payouts")
+                        Text("Panl").tag("Panl")
+                    })),
         ]
     }
 
@@ -103,7 +111,7 @@ struct DynamicTypeTests {
         "button", "small button", "text field", "text field with prefix",
         "text field with a picker prefix",
         "text area", "field", "radio group", "radio", "select",
-        "spinner", "checkbox", "tag", "message bar", "step indicator", "image picker",
+        "spinner", "checkbox", "tag", "message bar", "step indicator", "image picker", "tabs",
     ]
 
     /// A picker prefix keeps its label on one line inside the field's box at any text

@@ -66,6 +66,19 @@ PrismSelect(icon: Image(systemName: "chevron.down")) {
 } label: {
     Text(country.name)
 }
+
+// The app's bottom navigation: the system's tab bar, tinted with the selected item's color.
+TabView {
+    Tab("Home", systemImage: "house") { Home() }
+    Tab("Account", systemImage: "person.crop.circle") { Account() }
+}
+.prismNavigationBar()
+
+// Tabs at the top of a page: each tab a view tagged with its value, as in a Picker.
+PrismTabs(selection: $page) {
+    Text("Profile").tag(Page.profile)
+    Text("Payouts").tag(Page.payouts)
+}
 ```
 
 | Component | Swift |
@@ -79,6 +92,8 @@ PrismSelect(icon: Image(systemName: "chevron.down")) {
 | Select | `PrismSelect { menu items } label: { … }`, on a `Menu` |
 | Image picker | `PrismImagePicker(shape:) { image } button: { Button(…).buttonStyle(.prism(.primary)) }` |
 | Tag, message bar, step indicator | `PrismTag(tone:)`, `PrismMessageBar(tone:)`, `PrismStepIndicator(status:)` |
+| Navigation bar | `.prismNavigationBar()` on a `TabView`, the system's tab bar |
+| Tabs | `PrismTabs(selection:) { Text(…).tag(value) … }` |
 
 - **Variants** are enums of the design's values (`PrismButtonVariant.primary`, `PrismButtonTone.danger`, `PrismSpinnerSize.size16`), with the design's defaults: a button's tone is `.accent`, a spinner's size `.size24`, a tag's tone `.accent`, a message bar's `.info`, a step indicator's `.incomplete`. A button's variant and a spinner's color have none.
 - **States SwiftUI knows come from SwiftUI:** pressed from the button, checked from the toggle, disabled from `.disabled(_:)`, hovered from the pointer. The app gives the others: `loading`, `invalid`, a text field's, a text area's, a select's and a field's `focused` (from its `@FocusState`; a field's is its control's), a radio's `checked`. A select is disabled with `.disabled(_:)` too.
@@ -96,6 +111,8 @@ PrismSelect(icon: Image(systemName: "chevron.down")) {
 - **A text area's editor** is `.plain` or `.richText` (16pt on every side). A rich-text editor on iOS is a `TextEditor` on an `AttributedString`, whose formatting controls are the system's: `.prismTextArea(editor: .richText)` gives it the box. Prism draws no toolbar.
 - **A text area's height** is the app's (`.frame(height: 128)`); it is at least one line of its text, so that line is never cut off.
 - **A select's list** is the system's menu. Its looks are in `PrismSelectLooks().listbox` and `.option`, for an app that draws its own list.
+- **A navigation bar** is the system's tab bar, which draws itself: `.prismNavigationBar()` gives the `TabView` the selected item's color (`primary`) as its tint, which reaches the tabs' content too, as SwiftUI's tint does. The bar's background, the capsule behind the selected item, and its labels' type and unselected color stay the system's; `PrismNavigationBarLooks` has the Android looks of those for a bar of the app's own.
+- **Tabs** are a row of buttons, one per tagged view, the selected one on a pill that slides to the next pick; VoiceOver reads a tab bar, the selected tab selected. A tab's text grows with Dynamic Type and wraps rather than being cut off.
 - **Each component's looks** are data too: `PrismButtonLooks(.primary, pressed: true).root` is the `PrismLook` the style draws, for a view of the app's own. `.prismText(_:)`, `.prismBox(_:)` and `.prismLook(_:)` draw a look on any view.
 
 ## Tokens

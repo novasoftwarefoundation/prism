@@ -12,14 +12,17 @@ defmodule Prism.Generator.Swift.Components do
   | `select` | `MSelect`, a `Menu` | `MSelect { items } label: { Text(choice) }` |
   | `image_picker` | `MImagePicker`, a view | `MImagePicker(shape: .round) { image } button: { Button(…) }` |
   | `field`, `radio_group`, `radio`, `tag`, `message_bar`, `step_indicator` | a view each | `MTag(tone: .success) { Text("Done") }` |
+  | `navigation_bar` | a `ViewModifier` on the system's `TabView` | `TabView { … }.mNavigationBar()` |
+  | `tabs` | `MTabs`, a view over the tabs' tags | `MTabs(selection: $tab) { Text("Profile").tag(Tab.profile) }` |
 
   Like the web target, it knows the components by name, and their parts: the
   button's `label` and `icon`, the text field's `prefix`, the field's `label`
   and `error_message`, the radio's `control` and `label`, the select's
   `field`, `icon`, `listbox` and `option`, the tag's `label`, the image
-  picker's `preview` and `button` (the app's own button), a part that is a
-  spinner, and the spinner's `progress` value. A component, part or value it doesn't know fails
-  generation.
+  picker's `preview` and `button` (the app's own button), the navigation
+  bar's `item` and `indicator`, the tabs' `tab`, `indicator` and `divider`, a
+  part that is a spinner, and the spinner's `progress` value. A component,
+  part or value it doesn't know fails generation.
 
   ## Looks
 
@@ -74,7 +77,12 @@ defmodule Prism.Generator.Swift.Components do
   numbers; a field, a text field and a message bar take the width they are
   given, as the web's block elements do; a text area, whose `TextEditor` takes
   no height of its own, is at least one line of its text high, with its text
-  view's inset, and the app gives it its height.
+  view's inset, and the app gives it its height. A navigation bar is the
+  system's tab bar, which takes only the selected item's color, as the
+  `TabView`'s tint: its background, its capsule behind the selected item and
+  its labels' type stay the system's. Tabs are a row of buttons, one per
+  tagged view, the selected one on the indicator, which slides to the next
+  pick, with the divider behind them; a tab bar for VoiceOver.
   """
 
   alias Prism.Generator.Swift
@@ -93,7 +101,9 @@ defmodule Prism.Generator.Swift.Components do
     :tag,
     :message_bar,
     :step_indicator,
-    :image_picker
+    :image_picker,
+    :navigation_bar,
+    :tabs
   ]
 
   @parts %{
@@ -103,7 +113,9 @@ defmodule Prism.Generator.Swift.Components do
     radio: [:control, :label],
     select: [:field, :icon, :listbox, :option],
     tag: [:label],
-    image_picker: [:preview]
+    image_picker: [:preview],
+    navigation_bar: [:item, :indicator],
+    tabs: [:tab, :indicator, :divider]
   }
 
   # The parts that are another component the app draws itself, in the part's place.
@@ -1276,6 +1288,114 @@ defmodule Prism.Generator.Swift.Components do
     """
   end
 
+  # The system's tab bar, which draws itself: it takes only the selected item's color, as
+  # the tab view's tint. Its background, the capsule behind the selected item and its
+  # labels' color and type stay the system's.
+  defp kind(ctx, _design, %{name: :navigation_bar} = c, spec) do
+    m = ctx.m
+    type = "#{m}NavigationBarModifier"
+    selected = Enum.find(spec.states, &(&1.kind == {:part_state, :item, :selected}))
+    args = own(c, spec, [selected && selected.name])
+    given = if selected, do: %{selected.name => "true"}, else: %{}
+
+    item =
+      if Enum.any?(c.parts, &(&1.name == :item)), do: "looks.item", else: "#{m}Look()"
+
+    """
+    /// #{String.capitalize(article(c.name))}'s look on the system's tab bar:
+    /// `TabView { Tab("Home", systemImage: "house") { … } }.#{ctx.lower}NavigationBar()`.
+    /// The bar stays the system's (its background, the capsule behind the selected item,
+    /// its labels' type); it takes the selected item's color, as the tab view's tint. The
+    /// tint reaches the tabs' content too, as SwiftUI's tint does: a tab's content takes
+    /// its own with `.tint(_:)`.
+    public struct #{type}: ViewModifier {
+    #{stored(args)}
+        public init(
+    #{wrap(params(args), "        ", ",")}
+        ) {
+    #{assigns(args)}    }
+
+        public func body(content: Content) -> some View {
+            #{let_looks(ctx, c, spec, given, "        ")}
+            content.tint(#{item}.foreground)
+        }
+    }
+
+    extension View {
+        /// #{String.capitalize(article(c.name))}'s look on a `TabView`.
+        public func #{ctx.lower}NavigationBar(
+    #{wrap(params(args), "        ", ",")}
+        ) -> some View {
+    #{Swift.fill("        ", "modifier(#{type}(", forward(args), "))")}
+        }
+    }
+    """
+  end
+
+  # A row of the app's tabs, each a button, the selected one on the indicator, which
+  # slides to the tab the user picks.
+  defp kind(ctx, _design, %{name: :tabs} = c, spec) do
+    m = ctx.m
+    selected = Enum.find(spec.states, &(&1.kind == {:part_state, :tab, :selected}))
+    args = own(c, spec, [selected && selected.name])
+    row = if selected, do: %{selected.name => "false"}, else: %{}
+    one = if selected, do: %{selected.name => "selected"}, else: %{}
+    part = fn name -> if Enum.any?(c.parts, &(&1.name == name)), do: "#{name}", else: nil end
+    look = fn looks, name -> if part.(name), do: "#{looks}.#{name}", else: "#{m}Look()" end
+
+    """
+    /// Tabs: a row of the app's tabs, the selected one on the indicator. Each tab is a view
+    /// with its value as its tag, as in a `Picker`; a tap selects it.
+    /// `#{m}Tabs(selection: $tab) { Text("Profile").tag(Tab.profile) }`
+    /// VoiceOver reads a tab bar of buttons, the selected one selected. A tab's text grows
+    /// with Dynamic Type and wraps onto more lines rather than being cut off.
+    public struct #{m}Tabs<Value: Hashable, Content: View>: View {
+        @Binding var selection: Value
+    #{stored(args)}    var content: Content
+        @Namespace private var namespace
+
+        public init(
+    #{wrap(["selection: Binding<Value>"] ++ params(args, ["@ViewBuilder content: () -> Content"]), "        ", ",")}
+        ) {
+            self._selection = selection
+    #{assigns(args)}        self.content = content()
+        }
+
+        public var body: some View {
+            #{let_looks(ctx, c, spec, row, "        ")}
+            HStack(spacing: looks.root.gap ?? 0) {
+                ForEach(subviews: content) { subview in
+                    let value = subview.containerValues.tag(for: Value.self)
+                    let selected = value == selection
+                    #{let_looks(ctx, c, spec, one, "                ", "let tab")}
+                    Button {
+                        if let value { selection = value }
+                    } label: {
+                        subview
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .#{ctx.lower}Look(#{look.("tab", :tab)})
+                            .background(alignment: .bottom) {
+                                if selected {
+                                    Color.clear.#{ctx.lower}Box(#{look.("tab", :indicator)})
+                                        .matchedGeometryEffect(id: "indicator", in: namespace)
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            .background(alignment: .bottom) { Color.clear.#{ctx.lower}Box(#{look.("looks", :divider)}) }
+            .#{ctx.lower}Box(looks.root)
+            .animation(#{look.("looks", :tab)}.transition?.animation, value: selection)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isTabBar)
+        }
+    }
+    """
+  end
+
   # ------------------------------------------------------------ helpers
 
   defp icon_given(nil), do: "false"
@@ -1330,6 +1450,9 @@ defmodule Prism.Generator.Swift.Components do
   defp wrap(items, indent, sep), do: Enum.map_join(items, sep <> "\n", &(indent <> &1))
 
   defp words(name), do: name |> to_string() |> String.replace("_", " ")
+
+  # A component named by a plural (`tabs`) takes no article.
+  defp article(:tabs), do: "tabs"
 
   defp article(name) do
     w = words(name)

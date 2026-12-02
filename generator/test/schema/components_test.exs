@@ -1045,6 +1045,64 @@ defmodule Prism.Generator.Schema.ComponentsTest do
     end
   end
 
+  describe "a native-only component" do
+    test "is native: true, and every other component native: false" do
+      [n, c] =
+        compile("  component :n, native: true, ios: [radius: 2]\n  component :c").components
+
+      assert %{name: :n, native: true, ios: [radius: 2]} = n
+      assert %{name: :c, native: false} = c
+    end
+
+    # The Swift and Kotlin fixtures (test/fixtures/*/components) have the example's.
+    test "is left out by the web and Phoenix targets" do
+      design = compile("  component :tabs, native: true do\n    part :tab\n  end")
+      assert Prism.Generator.Web.without_native(design).components == []
+
+      refute Enum.any?(
+               Prism.Generator.Web.files(design),
+               &match?({"css/components.css", _, _}, &1)
+             )
+
+      assert Prism.Generator.Phoenix.components(design, __ENV__) == []
+    end
+
+    test "native: is true or false" do
+      assert_compile_error(
+        "  component :c, native: :ios",
+        "component :c: native: must be true or false",
+        12
+      )
+    end
+
+    test "binds no web target, on any of its nodes" do
+      assert_compile_error(
+        "  component :c, native: true, web: [section: \"C\"]",
+        "component :c: web: :c is native only (native: true); no web target writes it",
+        12
+      )
+
+      assert_compile_error(
+        "  component :c, native: true do\n    part :p, web: [radius: 2]\n  end",
+        "part :p: web: :c is native only",
+        13
+      )
+    end
+
+    test "is a part only of another native-only component" do
+      assert_compile_error(
+        "  component :n, native: true\n  component :c do\n    part :p, component: :n\n  end",
+        "component: :n is native only (native: true), so the web targets can't write it in :c",
+        14
+      )
+
+      assert [_, %{parts: [%{component: :n}]}] =
+               compile(
+                 "  component :n, native: true\n  component :c, native: true do\n    part :p, component: :n\n  end"
+               ).components
+    end
+  end
+
   describe "tokens from another design" do
     test "a design can take its tokens and web declaration from another" do
       [{mod, _}] =

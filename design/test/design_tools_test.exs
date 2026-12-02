@@ -114,12 +114,14 @@ defmodule Prism.Design.DesignToolsTest do
              "  --prism-typography-monosmall: var(--prism-font-weight-monosmall) var(--prism-font-size-monosmall)/var(--prism-line-height-monosmall) var(--prism-font-family-code);\n"
   end
 
-  test "the overview names only the installed fonts, and shows every component" do
+  test "the overview names only the installed fonts, and shows every component but the native-only ones" do
     svg = read("overview.svg")
     families = for [_, f] <- Regex.scan(~r/font-family="([^"]*)"/, svg), uniq: true, do: f
     assert Enum.sort(families) == ["Menlo", "Nunito", "Nunito Sans"]
 
-    for c <- Prism.Design.Components.__schema__().components,
-        do: assert(svg =~ ~s(<g id="component/#{String.replace(to_string(c.name), "_", "-")}">))
+    for c <- Prism.Design.Components.__schema__().components do
+      id = ~s(<g id="component/#{String.replace(to_string(c.name), "_", "-")}">)
+      if c.native, do: refute(svg =~ id), else: assert(svg =~ id)
+    end
   end
 end

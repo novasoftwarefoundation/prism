@@ -76,11 +76,20 @@ struct MacOSTests {
                         }
                         ProgressView(value: 0.4).progressViewStyle(.prism(.accent, size: .size32))
                     })),
+            Sample(
+                name: "tabs", look: PrismTabsLooks().tab,
+                view: AnyView(
+                    PrismTabs(selection: .constant("Profile")) {
+                        Text("Profile").tag("Profile")
+                        Text("Payouts").tag("Payouts")
+                        Text("Panl").tag("Panl")
+                    })),
         ]
     }
 
     static let names = [
         "button", "small button", "tag", "step indicator", "radio group", "message bar", "spinner",
+        "tabs",
     ]
 
     /// The view 480pt wide on the window background of `scheme`, drawn at 2x. SwiftUI's
