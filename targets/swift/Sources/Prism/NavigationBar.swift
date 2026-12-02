@@ -13,7 +13,8 @@ public struct PrismNavigationBarLooks: Sendable, Hashable {
     ) {
         root.apply(PrismLook(background: Prism.Colors.white))
         item.apply(PrismLook(
-            foreground: Prism.Colors.grey1, typography: Prism.Typography.captionsmall))
+            foreground: Prism.Colors.grey1, typography: Prism.Typography.captionsmall,
+            transition: PrismMotion(duration: 0.15, easing: .easeInOut)))
         if selected {
             item.apply(PrismLook(foreground: Prism.Colors.primary))
         }

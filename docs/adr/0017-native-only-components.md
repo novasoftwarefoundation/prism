@@ -6,7 +6,7 @@ Status: proposed, 2026-12-02
 
 ## Context
 
-The native apps' redesign has a bottom navigation (Home, Deelnemen, Ontdekken, Account) and a row of tabs at the top of a page (the account page's Profile, Payouts, Panl). Both have a design for iOS and for Android, and none yet for the web.
+The native apps' redesign has a bottom navigation (Home, Deelnemen, Ontdekken, Account) and a row of tabs at the top of a page (the account page's Profile, Payouts, Panl). Both have a design for iOS and for Android, and none yet for the web. The design is the iOS and Android tabs and navigation bars in Figma's [Design system](https://www.figma.com/design/RXKuvMFGz3Eln5MNPJ1q6a/Design-system?node-id=1-444) file; "read from the design" in `design/lib/components.ex` means read from there.
 
 ADR 0001 makes every target know every component of the design (decision 3.2): a component the web target doesn't know fails its generation. So a component with only a native design would need web mechanics, React and Phoenix components and an overview sheet that no design backs, or it stays out of Prism, and each app copies its values by hand: the drift ADR 0001 rejects.
 
@@ -47,5 +47,6 @@ On iOS the bottom navigation stays the system's tab bar (SwiftUI's `TabView`), w
 
 - The Swift package has `NavigationBar.swift` and `Tabs.swift`, the Kotlin library `NavigationBar.kt` and `Tabs.kt`; the web, React, Phoenix and design-tool files don't change.
 - The design shows values read from the design (12/16 labels, about 15 on iOS tabs) mapped to the closest typography Prism has: `captionsmall` (12/14) and the subhead font on 14/16.
+- On Android the tab's and the item's labels fade between their colors over the design's 150 ms (`@motion`), as the web's transitions do, rather than switch at once.
 - On iOS the navigation bar's tint reaches the tabs' content too, as SwiftUI's tint does; the unselected items keep the system's label color.
 - The design swaps outline icons for filled ones on the selected item: that is the app's choice of icons, not Prism's.

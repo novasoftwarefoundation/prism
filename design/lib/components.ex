@@ -494,7 +494,9 @@ defmodule Prism.Design.Components do
   # The app's bottom navigation, native only: the apps' design has it, the web has none
   # yet (ADR 0017). On iOS it is the system's tab bar, which takes only the selected
   # item's color, as its tint: its background, the capsule behind the selected item and
-  # its labels' type stay the system's. On Android it is Material's navigation bar.
+  # its labels' type stay the system's. On Android it is Material's navigation bar. "Read
+  # from the design" here and in the tabs means Figma's Design system file:
+  # https://www.figma.com/design/RXKuvMFGz3Eln5MNPJ1q6a/Design-system?node-id=1-444
   component :navigation_bar, native: true do
     # Read from the design: a white bar on Android.
     style background: :white
@@ -502,7 +504,7 @@ defmodule Prism.Design.Components do
     # An item's icon and label. Read from the design: labels of 12/16, for which
     # captionsmall (12/14) is the closest typography; on iOS the system keeps its own
     # label type and its unselected color, which grey1 is close to.
-    part :item, foreground: :grey1, typography: :captionsmall do
+    part :item, foreground: :grey1, typography: :captionsmall, transition: @motion do
       state :selected, foreground: :primary
     end
 

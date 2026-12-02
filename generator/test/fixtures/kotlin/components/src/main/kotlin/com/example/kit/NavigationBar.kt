@@ -99,7 +99,7 @@ public fun RowScope.KitNavigationBarItem(
         icon = icon,
         modifier = modifier,
         enabled = enabled,
-        label = label?.let { content -> @Composable { KitText(looks.item, content) } },
+        label = label?.let { content -> @Composable { KitText(looks.item.animated(), content) } },
         alwaysShowLabel = alwaysShowLabel,
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = on.item.foreground ?: Color.Unspecified,

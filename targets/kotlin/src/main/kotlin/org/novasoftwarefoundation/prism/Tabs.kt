@@ -114,7 +114,7 @@ public fun PrismTab(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        text = { PrismText(looks.tab, text) },
+        text = { PrismText(looks.tab.animated(), text) },
         selectedContentColor = on.tab.foreground ?: LocalContentColor.current,
         unselectedContentColor = off.tab.foreground ?: LocalContentColor.current,
         interactionSource = interactionSource,

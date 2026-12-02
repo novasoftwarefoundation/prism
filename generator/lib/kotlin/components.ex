@@ -1396,7 +1396,7 @@ defmodule Prism.Generator.Kotlin.Components do
             icon = icon,
             modifier = modifier,
             enabled = enabled,
-            label = label?.let { content -> @Composable { #{m}Text(#{item.("looks")}, content) } },
+            label = label?.let { content -> @Composable { #{m}Text(#{item.("looks")}.animated(), content) } },
             alwaysShowLabel = alwaysShowLabel,
             colors = NavigationBarItemDefaults.colors(
                 selectedIconColor = #{item.("on")}.foreground ?: Color.Unspecified,
@@ -1463,7 +1463,7 @@ defmodule Prism.Generator.Kotlin.Components do
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
-            text = { #{m}Text(#{tab.("looks")}, text) },
+            text = { #{m}Text(#{tab.("looks")}.animated(), text) },
             selectedContentColor = #{tab.("on")}.foreground ?: LocalContentColor.current,
             unselectedContentColor = #{tab.("off")}.foreground ?: LocalContentColor.current,
             interactionSource = interactionSource,

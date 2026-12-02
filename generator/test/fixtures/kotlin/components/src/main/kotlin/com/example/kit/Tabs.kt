@@ -103,7 +103,7 @@ public fun KitTab(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        text = { KitText(looks.tab, text) },
+        text = { KitText(looks.tab.animated(), text) },
         selectedContentColor = on.tab.foreground ?: LocalContentColor.current,
         unselectedContentColor = off.tab.foreground ?: LocalContentColor.current,
         interactionSource = interactionSource,

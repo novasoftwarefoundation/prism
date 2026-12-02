@@ -35,6 +35,7 @@ public class PrismNavigationBarLooks(
         item += PrismLook(
             foreground = Prism.Colors.grey1,
             typography = Prism.Typography.captionsmall,
+            transition = PrismMotion(150, PrismEasing.EaseInOut),
         )
         if (selected) {
             item += PrismLook(foreground = Prism.Colors.primary)
@@ -99,7 +100,7 @@ public fun RowScope.PrismNavigationBarItem(
         icon = icon,
         modifier = modifier,
         enabled = enabled,
-        label = label?.let { content -> @Composable { PrismText(looks.item, content) } },
+        label = label?.let { content -> @Composable { PrismText(looks.item.animated(), content) } },
         alwaysShowLabel = alwaysShowLabel,
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = on.item.foreground ?: Color.Unspecified,

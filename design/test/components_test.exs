@@ -80,7 +80,13 @@ defmodule Prism.Design.ComponentsTest do
     bar = Enum.find(@design.components, &(&1.name == :navigation_bar))
     assert bar.style == [background: :white]
     assert [item, indicator] = bar.parts
-    assert item.style == [foreground: :grey1, typography: :captionsmall]
+
+    assert item.style == [
+             foreground: :grey1,
+             typography: :captionsmall,
+             transition: {150, :ease_in_out}
+           ]
+
     assert [%{name: :selected, style: [foreground: :primary]}] = item.states
     assert indicator.style == [background: :primarylight, radius: :full]
   end
