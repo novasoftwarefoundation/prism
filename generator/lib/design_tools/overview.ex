@@ -56,7 +56,7 @@ defmodule Prism.Generator.DesignTools.Overview do
 
   @doc "The overview of a design's `__schema__/0`, as SVG source."
   def svg(design) do
-    ctx = context(design)
+    ctx = context(Prism.Generator.Web.without_native(design))
 
     sections =
       [

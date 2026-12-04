@@ -3,7 +3,7 @@ defmodule Prism.Design.ComponentsTest do
 
   @design Prism.Design.Components.__schema__()
 
-  test "the design has 0.1.7's eleven components, under their new names, in 0.1.7's order, then the image picker" do
+  test "the design has 0.1.7's eleven components, under their new names, in 0.1.7's order, then the image picker and the native-only navigation bar and tabs" do
     assert Enum.map(@design.components, & &1.name) == [
              :button,
              :text_field,
@@ -17,8 +17,12 @@ defmodule Prism.Design.ComponentsTest do
              :tag,
              :message_bar,
              :step_indicator,
-             :image_picker
+             :image_picker,
+             :navigation_bar,
+             :tabs
            ]
+
+    assert for(c <- @design.components, c.native, do: c.name) == [:navigation_bar, :tabs]
   end
 
   test "the components are built on Prism's tokens" do
@@ -51,7 +55,9 @@ defmodule Prism.Design.ComponentsTest do
              tag: [tone: [:accent, :success, :warning, :danger, :neutral]],
              message_bar: [tone: [:info, :success, :warning, :danger]],
              step_indicator: [status: [:incomplete, :current, :complete]],
-             image_picker: [shape: [:round]]
+             image_picker: [shape: [:round]],
+             navigation_bar: [],
+             tabs: []
            }
   end
 
@@ -66,6 +72,40 @@ defmodule Prism.Design.ComponentsTest do
     assert button.component == :button
     [round] = picker.variants
     assert [%{name: :preview, style: [height: 120, radius: :full]}] = round.parts
+  end
+
+  # The apps' design: on Android a white bar, grey1 items, the selected one primary on a
+  # primarylight pill; on iOS the system's bar, tinted primary.
+  test "a navigation bar: grey1 items, the selected one primary, on a primarylight pill" do
+    bar = Enum.find(@design.components, &(&1.name == :navigation_bar))
+    assert bar.style == [background: :white]
+    assert [item, indicator] = bar.parts
+
+    assert item.style == [
+             foreground: :grey1,
+             typography: :captionsmall,
+             transition: {150, :ease_in_out}
+           ]
+
+    assert [%{name: :selected, style: [foreground: :primary]}] = item.states
+    assert indicator.style == [background: :primarylight, radius: :full]
+  end
+
+  # iOS: the selected tab a primary pill with a white label in a grey5 track. Android: a
+  # primary label and a 2dp primary line under it, a 1dp grey3 divider along the bottom.
+  test "tabs: a pill in a track on iOS, a line and a divider on Android" do
+    tabs = Enum.find(@design.components, &(&1.name == :tabs))
+    assert tabs.style == [background: :grey5]
+    assert tabs.ios == [radius: :full, padding: [y: 2, x: 2]]
+    assert [tab, indicator, divider] = tabs.parts
+    assert tab.style[:foreground] == :grey2
+
+    assert [%{name: :selected, style: [foreground: :white], android: [foreground: :primary]}] =
+             tab.states
+
+    assert indicator.style == [background: :primary]
+    assert indicator.ios == [radius: :full] and indicator.android == [height: 2]
+    assert divider.style == [] and divider.android == [background: :grey3, height: 1]
   end
 
   # The text area and the select's field have the text field's states and its inverse
@@ -118,7 +158,28 @@ defmodule Prism.Design.ComponentsTest do
              [label: nil, icon: nil, spinner: :spinner]
 
     assert for(v <- button.variants, w <- v.with_parts, do: {v.name, w.part}) ==
-             [primary: :icon, secondary: :icon, plain: :icon, soft: :icon]
+             [primary: :icon, secondary: :icon, plain: :icon, text: :icon, soft: :icon]
+  end
+
+  # A text button with an icon had no gap: the icon touched its label. Every variant
+  # but the link and the icon button spaces its icon from its label, plain and text
+  # by 8. A size changes the icon, never the gap.
+  test "every button with a label and an icon spaces the icon from the label" do
+    button = Enum.find(@design.components, &(&1.name == :button))
+
+    gaps =
+      for v <- button.variants,
+          v.axis == :variant,
+          w <- v.with_parts,
+          w.part == :icon,
+          into: %{},
+          do: {v.name, w.style[:gap]}
+
+    assert gaps == %{primary: 12, secondary: 12, plain: 8, text: 8, soft: 12}
+
+    for v <- button.variants, v.axis == :size, w <- v.with_variants do
+      refute Keyword.has_key?(w.style, :gap), "#{v.name} #{w.name} changes the gap"
+    end
   end
 
   # A tone colors the background of a primary button, and the text (and the

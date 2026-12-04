@@ -165,7 +165,7 @@ if Code.ensure_loaded?(Phoenix.Component) do
     def components(schema, env) do
       specs =
         try do
-          Elements.components(schema, "the Phoenix target")
+          Elements.components(Prism.Generator.Web.without_native(schema), "the Phoenix target")
         rescue
           e in ArgumentError -> fail(env, Exception.message(e))
         end

@@ -32,8 +32,9 @@ defmodule Prism.Generator.KotlinTest do
              ["settings.gradle.kts", "build.gradle.kts"] ++
                for(
                  name <-
-                   ~w(Tokens Look Button TextField TextArea Field RadioGroup Radio Select
-                            Spinner Checkbox Tag MessageBar StepIndicator ImagePicker InputMetadata),
+                   ~w(Tokens Look Button TextField TextArea Field RadioGroup Radio Select Spinner
+                      Checkbox Tag MessageBar StepIndicator ImagePicker NavigationBar Tabs
+                      InputMetadata),
                  do: "#{dir}/#{name}.kt"
                )
 

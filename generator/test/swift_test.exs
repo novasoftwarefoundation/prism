@@ -32,7 +32,8 @@ defmodule Prism.Generator.SwiftTest do
                 Sources/Kit/Field.swift Sources/Kit/RadioGroup.swift Sources/Kit/Radio.swift
                 Sources/Kit/Select.swift Sources/Kit/Spinner.swift Sources/Kit/Checkbox.swift
                 Sources/Kit/Tag.swift Sources/Kit/MessageBar.swift Sources/Kit/StepIndicator.swift
-                Sources/Kit/ImagePicker.swift Sources/Kit/InputMetadata.swift)
+                Sources/Kit/ImagePicker.swift Sources/Kit/NavigationBar.swift Sources/Kit/Tabs.swift
+                Sources/Kit/InputMetadata.swift)
 
     assert Enum.uniq(for {_, _, from} <- files, do: from) == [
              "test/support/example_components.ex"
@@ -420,7 +421,13 @@ defmodule Prism.Generator.SwiftTest do
       # pull-down button; the plain ones draw the content as it is, as iOS does.
       text_field = body(ExampleComponents.__schema__(), "Sources/Kit/TextField.swift")
       # With a prefix and without one.
-      assert length(Regex.scan(~r/content\n +\.textFieldStyle\(\.plain\)\n/, text_field)) == 2
+      # Inside a field, the input takes the field's label first (`.kitFieldControl()`).
+      assert length(
+               Regex.scan(
+                 ~r/content\n(?: +\.kitFieldControl\(\)\n)? +\.textFieldStyle\(\.plain\)\n/,
+                 text_field
+               )
+             ) == 2
 
       # A design whose text field has no prefix part.
       {_, plain, _} =
@@ -433,7 +440,7 @@ defmodule Prism.Generator.SwiftTest do
       select = body(ExampleComponents.__schema__(), "Sources/Kit/Select.swift")
 
       assert select =~
-               ".menuIndicator(.hidden)\n        .kitPlainMenu()\n        .kitLook(looks.root)\n"
+               ".menuIndicator(.hidden)\n        .kitPlainMenu()\n        .kitFieldControl()\n        .kitLook(looks.root)\n"
 
       refute select =~ "#if os"
 

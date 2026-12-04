@@ -11,7 +11,7 @@ This package is generated in [novasoftwarefoundation/prism](https://github.com/n
 Swift Package Manager, iOS 26 or later, or macOS 26 or later:
 
 ```swift
-.package(url: "https://github.com/novasoftwarefoundation/prism-swift.git", exact: "0.8.0")
+.package(url: "https://github.com/novasoftwarefoundation/prism-swift.git", exact: "0.9.0")
 ```
 
 In Xcode: File > Add Package Dependencies, with the same URL, and add the `Prism` library to the app's target.
@@ -66,6 +66,19 @@ PrismSelect(icon: Image(systemName: "chevron.down")) {
 } label: {
     Text(country.name)
 }
+
+// The app's bottom navigation: the system's tab bar, tinted with the selected item's color.
+TabView {
+    Tab("Home", systemImage: "house") { Home() }
+    Tab("Account", systemImage: "person.crop.circle") { Account() }
+}
+.prismNavigationBar()
+
+// Tabs at the top of a page: each tab a view tagged with its value, as in a Picker.
+PrismTabs(selection: $page) {
+    Text("Profile").tag(Page.profile)
+    Text("Payouts").tag(Page.payouts)
+}
 ```
 
 | Component | Swift |
@@ -79,9 +92,12 @@ PrismSelect(icon: Image(systemName: "chevron.down")) {
 | Select | `PrismSelect { menu items } label: { … }`, on a `Menu` |
 | Image picker | `PrismImagePicker(shape:) { image } button: { Button(…).buttonStyle(.prism(.primary)) }` |
 | Tag, message bar, step indicator | `PrismTag(tone:)`, `PrismMessageBar(tone:)`, `PrismStepIndicator(status:)` |
+| Navigation bar | `.prismNavigationBar()` on a `TabView`, the system's tab bar |
+| Tabs | `PrismTabs(selection:) { Text(…).tag(value) … }` |
 
 - **Variants** are enums of the design's values (`PrismButtonVariant.primary`, `PrismButtonTone.danger`, `PrismSpinnerSize.size16`), with the design's defaults: a button's tone is `.accent`, a spinner's size `.size24`, a tag's tone `.accent`, a message bar's `.info`, a step indicator's `.incomplete`. A button's variant and a spinner's color have none.
 - **States SwiftUI knows come from SwiftUI:** pressed from the button, checked from the toggle, disabled from `.disabled(_:)`, hovered from the pointer. The app gives the others: `loading`, `invalid`, a text field's, a text area's, a select's and a field's `focused` (from its `@FocusState`; a field's is its control's), a radio's `checked`. A select is disabled with `.disabled(_:)` too.
+- **A field** passes its label to the text field, text area or select inside it: VoiceOver reads the control with the label before its own, and the field hides its label while a control takes it. A text field's prefix is no control of the field. A control of the app's own takes the label with `.prismFieldControl()`.
 - **A text field with a prefix** takes it after the modifier: `TextField(…).prismTextField(focused: focused) { Text("€") }`, or the app's `Picker` there. The prefix fills the field's height before the text, and the field's border goes around both.
 - **A button with an icon** gets `icon: .start` or `icon: .end` and a `Label` as its label; the icon goes at that side of the title, and the button takes its look with an icon.
 - **A look animates, a move doesn't.** When a text field's border turns to the warning color as a message appears above it, the field moves to its new place at once and only its border animates; so do a text area, a checkbox and a radio. A button can't do this from its style: SwiftUI's `Button` animates its move along with its look (the end of a press). Put `.geometryGroup()` on a Prism button whose place can change, such as one below a message that comes and goes:
@@ -95,6 +111,8 @@ PrismSelect(icon: Image(systemName: "chevron.down")) {
 - **A text area's editor** is `.plain` or `.richText` (16pt on every side). A rich-text editor on iOS is a `TextEditor` on an `AttributedString`, whose formatting controls are the system's: `.prismTextArea(editor: .richText)` gives it the box. Prism draws no toolbar.
 - **A text area's height** is the app's (`.frame(height: 128)`); it is at least one line of its text, so that line is never cut off.
 - **A select's list** is the system's menu. Its looks are in `PrismSelectLooks().listbox` and `.option`, for an app that draws its own list.
+- **A navigation bar** is the system's tab bar, which draws itself: `.prismNavigationBar()` gives the `TabView` the selected item's color (`primary`) as its tint, which reaches the tabs' content too, as SwiftUI's tint does. The bar's background, the capsule behind the selected item, and its labels' type and unselected color stay the system's; `PrismNavigationBarLooks` has the Android looks of those for a bar of the app's own.
+- **Tabs** are a row of buttons, one per tagged view, the selected one on a pill that slides to the next pick; VoiceOver reads a tab bar, the selected tab selected. A tab's text grows with Dynamic Type and wraps rather than being cut off.
 - **Each component's looks** are data too: `PrismButtonLooks(.primary, pressed: true).root` is the `PrismLook` the style draws, for a view of the app's own. `.prismText(_:)`, `.prismBox(_:)` and `.prismLook(_:)` draw a look on any view.
 
 ## Tokens
