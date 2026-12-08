@@ -248,4 +248,29 @@ defmodule Prism.Generator.ExampleComponents do
       end
     end
   end
+
+  # Native only: the Swift and Kotlin targets write it, the web targets leave it out.
+  # The bar's items, selected or not, and the indicator behind the selected one's icon.
+  component :navigation_bar, native: true do
+    style background: :paper
+
+    part :item, foreground: :ink, typography: :body do
+      state :selected, foreground: :accent
+    end
+
+    part :indicator, background: {:accent, 0.1}, radius: {50, :percent}
+  end
+
+  # Native only. On iOS the indicator is a pill behind the selected tab in a padded
+  # track; on Android a line under it, above a divider.
+  component :tabs, native: true, ios: [radius: {50, :percent}, padding: [y: 2, x: 2]] do
+    style background: :paper
+
+    part :tab, foreground: :ink, typography: :body, ios: [padding: [y: 6, x: 12]] do
+      state :selected, foreground: :paper, android: [foreground: :accent]
+    end
+
+    part :indicator, background: :accent, ios: [radius: {50, :percent}], android: [height: 2]
+    part :divider, android: [background: :ink, height: 1]
+  end
 end

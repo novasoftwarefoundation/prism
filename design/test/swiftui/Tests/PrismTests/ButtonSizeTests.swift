@@ -84,6 +84,22 @@ struct ButtonSizeTests {
                 == PrismButtonLooks(.text, padded: false).root.padding)
     }
 
+    /// Plain and text buttons space their icon 8pt from the label, at both sizes; a text
+    /// button had no gap.
+    @Test func iconGap() {
+        for size in [PrismButtonSize.regular, .small] {
+            for variant in [PrismButtonVariant.plain, .text] {
+                #expect(
+                    PrismButtonLooks(variant, size: size, withIcon: true).root.gap == 8,
+                    "\(variant) \(size)")
+                #expect(
+                    PrismButtonLooks(variant, size: size, withIcon: true, pressed: true).root.gap
+                        == 8, "\(variant) \(size) pressed")
+                #expect(PrismButtonLooks(variant, size: size).root.gap == nil)
+            }
+        }
+    }
+
     @Test func smallIcon() {
         #expect(PrismButtonLooks(.primary, size: .small, withIcon: true).icon.size == 16)
         #expect(PrismButtonLooks(.icon, size: .small).root.size == 16)

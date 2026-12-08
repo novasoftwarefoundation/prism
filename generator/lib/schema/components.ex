@@ -89,6 +89,12 @@ defmodule Prism.Generator.Schema.Components do
   target's own (for the web, `Prism.Generator.Web.Components`). The schema
   refuses a key the target doesn't know, and a value the target can't write.
 
+  `native: true` on a component makes it native only: the Swift and Kotlin
+  targets write it, and the web, React, Phoenix and design-tool targets leave
+  it out, for a component that has a native design and no web design yet
+  (ADR 0017). It has no `web:` binding anywhere, and only another native-only
+  component may have it as a part.
+
   A look is a keyword list of properties, in the design's order. Each property
   has a type, and its value is a token reference or a literal of that type;
   see `properties/0`.
@@ -144,7 +150,7 @@ defmodule Prism.Generator.Schema.Components do
   @targets [:web, :ios, :android]
 
   @options %{
-    component: [:default | @targets],
+    component: [:default, :native | @targets],
     variants: [:default | @targets],
     style: [],
     variant: [:aliases | @targets],
@@ -193,10 +199,10 @@ defmodule Prism.Generator.Schema.Components do
 
   @doc """
   A component: `component :name, web: [section: "Buttons"] do … end`. Its
-  options are `default:`, the default of its `:variant` axis, and its
-  bindings, `web:`, `ios:` and `android:`. Its CSS class is
-  made of its name (`.<prefix>-<name>`, with `-` for `_`); there is no option
-  for it.
+  options are `default:`, the default of its `:variant` axis, `native: true`
+  for a component only the native targets write, and its bindings, `web:`,
+  `ios:` and `android:`. Its CSS class is made of its name (`.<prefix>-<name>`,
+  with `-` for `_`); there is no option for it.
   """
   defmacro component(name, opts \\ [], block \\ []),
     do: node(:component, name, opts, block, __CALLER__)
@@ -413,6 +419,19 @@ defmodule Prism.Generator.Schema.Components do
 
     built = Enum.map(components, &component!(&1, nodes, known, file))
     names = MapSet.new(built, & &1.name)
+    native = MapSet.new(for(c <- built, c.native, do: c.name))
+
+    # No web target writes a native-only component, so nothing in it binds the web.
+    for n <- nodes,
+        name = component_name(n),
+        name in native,
+        Keyword.has_key?(n.props, :web) do
+      fail(
+        file,
+        n.line,
+        "#{path_label(n)}: web: #{inspect(name)} is native only (native: true); no web target writes it"
+      )
+    end
 
     for c <- components, p <- children(nodes, c, :part), ref = p.props[:component] do
       unless ref in names and ref != c.name,
@@ -423,41 +442,55 @@ defmodule Prism.Generator.Schema.Components do
             "#{path_label(p)}: component: #{inspect(ref)} is not another component"
           )
 
-      # The web places a part that is another component by that component's look.
+      if ref in native and c.name not in native,
+        do:
+          fail(
+            file,
+            p.line,
+            "#{path_label(p)}: component: #{inspect(ref)} is native only (native: true), so the web targets can't write it in #{inspect(c.name)}; make #{inspect(c.name)} native only too"
+          )
+
       component = Enum.find(built, &(&1.name == c.name))
       other = Enum.find(built, &(&1.name == ref))
       part = Enum.find(component.parts, &(&1.name == p.name))
       part_variants!(p, part.variants, other, file)
-
-      with {:error, message} <-
-             Prism.Generator.Web.Components.check_part(component, part, other),
-           do: fail(file, p.line, "#{path_label(p)}: #{message}")
-
-      # The part's own states, in or outside a variant.
-      for %{kind: :state, parent: [{:component, name} | _] = parent} = s <- nodes,
-          name == c.name and List.last(parent) == {:part, p.name} do
-        with {:error, message} <-
-               Prism.Generator.Web.Components.check_part_state(c.name, p.name, ref, s.name),
-             do: fail(file, s.line, "#{path_label(s)}: #{message}")
-      end
-
-      # Outside a variant, the part's own look and states.
-      part = Enum.find(component.parts, &(&1.name == p.name))
-
-      case Prism.Generator.Web.Components.check_part_look(c.name, part, ref) do
-        :ok ->
-          :ok
-
-        {:error, message, :part} ->
-          fail(file, p.line, "#{path_label(p)}: #{message}")
-
-        {:error, message, {:state, name}} ->
-          s = Enum.find(children(nodes, p, :state), &(&1.name == name))
-          fail(file, s.line, "#{path_label(s)}: #{message}")
-      end
+      # The web places a part that is another component by that component's look.
+      unless component.native, do: web_part!(nodes, c, p, component, other, ref, file)
     end
 
     built
+  end
+
+  defp component_name(%{kind: :component, name: name}), do: name
+  defp component_name(%{parent: [{:component, name} | _]}), do: name
+
+  defp web_part!(nodes, c, p, component, other, ref, file) do
+    part = Enum.find(component.parts, &(&1.name == p.name))
+
+    with {:error, message} <-
+           Prism.Generator.Web.Components.check_part(component, part, other),
+         do: fail(file, p.line, "#{path_label(p)}: #{message}")
+
+    # The part's own states, in or outside a variant.
+    for %{kind: :state, parent: [{:component, name} | _] = parent} = s <- nodes,
+        name == c.name and List.last(parent) == {:part, p.name} do
+      with {:error, message} <-
+             Prism.Generator.Web.Components.check_part_state(c.name, p.name, ref, s.name),
+           do: fail(file, s.line, "#{path_label(s)}: #{message}")
+    end
+
+    # Outside a variant, the part's own look and states.
+    case Prism.Generator.Web.Components.check_part_look(c.name, part, ref) do
+      :ok ->
+        :ok
+
+      {:error, message, :part} ->
+        fail(file, p.line, "#{path_label(p)}: #{message}")
+
+      {:error, message, {:state, name}} ->
+        s = Enum.find(children(nodes, p, :state), &(&1.name == name))
+        fail(file, s.line, "#{path_label(s)}: #{message}")
+    end
   end
 
   # The variants a part picks of the component it is: one per axis of that
@@ -488,6 +521,11 @@ defmodule Prism.Generator.Schema.Components do
 
   defp component!(c, nodes, known, file) do
     {opts, []} = split!(c, file)
+    native = Keyword.get(opts, :native, false)
+
+    unless is_boolean(native),
+      do: fail(file, c.line, "#{path_label(c)}: native: must be true or false")
+
     styles = children(nodes, c, :style)
 
     if length(styles) > 1,
@@ -707,6 +745,7 @@ defmodule Prism.Generator.Schema.Components do
       %{
         name: c.name,
         default: opts[:default],
+        native: native,
         style: style,
         parts: parts,
         variants: variants,

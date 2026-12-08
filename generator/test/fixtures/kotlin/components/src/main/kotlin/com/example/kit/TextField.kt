@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -122,7 +123,7 @@ public fun KitTextField(
     val style = root.textStyle(LocalTextStyle.current)
     BasicTextField(
         state = state,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.kitFieldControl().fillMaxWidth(),
         enabled = enabled,
         readOnly = readOnly,
         inputTransformation = inputTransformation,
@@ -140,7 +141,9 @@ public fun KitTextField(
                             Modifier.fillMaxHeight().kitBox(looks.prefix),
                             contentAlignment = Alignment.Center,
                         ) {
-                            KitText(looks.prefix) { prefix() }
+                            KitText(looks.prefix) {
+                                CompositionLocalProvider(LocalKitField provides null) { prefix() }
+                            }
                         }
                     }
                     Box(

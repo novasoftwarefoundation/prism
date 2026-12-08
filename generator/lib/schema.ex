@@ -72,6 +72,9 @@ defmodule Prism.Generator.Schema do
     - `:text`: `size` and `line_height` (px);
     - `:typography`: `font` and `text` (the names of a font and a text size).
   - Every component is a map, in the order of the design:
+    - `native`: `true` for a component only the Swift and Kotlin targets
+      write (`native: true`), which the web, React, Phoenix and design-tool
+      targets leave out; `false` otherwise;
     - `name`; `style`, its own look: a keyword list of properties in the
       design's order (`Prism.Generator.Schema.Components.properties/0`), each
       value as the design writes it (a token's name, `{color, alpha}`,

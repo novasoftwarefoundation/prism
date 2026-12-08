@@ -110,12 +110,12 @@ class CompareScreenTest(private val scale: Int) {
                 Text("Loading")
             }
         }
-        PrismField(label = { Text("Email") }) {
+        PrismField(label = "Email") {
             PrismTextField(rememberTextFieldState("someone@example.org"))
         }
         PrismField(
             invalid = true,
-            label = { Text("Name") },
+            label = "Name",
             errorMessage = { Text("Enter your name") },
         ) {
             PrismTextField(rememberTextFieldState(""), invalid = true)

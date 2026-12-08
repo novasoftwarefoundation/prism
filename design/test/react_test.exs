@@ -10,8 +10,9 @@ defmodule Prism.Design.ReactTest do
 
   defp in_css?(class), do: @css =~ ~r/\.#{Regex.escape(class)}(?![\w-])/
 
-  test "one committed file per component, each with the header naming the design file" do
-    components = for c <- @design.components, do: Macro.camelize(Atom.to_string(c.name)) <> ".tsx"
+  test "one committed file per component but the native-only ones, each with the header naming the design file" do
+    components =
+      for c <- @design.components, !c.native, do: Macro.camelize(Atom.to_string(c.name)) <> ".tsx"
 
     assert Enum.sort(File.ls!(@dir)) ==
              Enum.sort(components ++ ["helpers.ts", "index.ts", "input-metadata.ts"])

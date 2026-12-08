@@ -42,7 +42,50 @@ public struct PrismFieldLooks: Sendable, Hashable {
     }
 }
 
+extension EnvironmentValues {
+    /// The label of the field around a control, which the control takes (`prismFieldControl()`).
+    @Entry var prismFieldLabel: Text? = nil
+}
+
+/// Whether a control in a field took the field's label.
+struct PrismFieldTakenKey: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
+/// A control in a field: VoiceOver reads it with the field's label before its own, and the
+/// field then hides its label as an element of its own.
+struct PrismFieldControl: ViewModifier {
+    @Environment(\.prismFieldLabel) private var label
+
+    func body(content: Content) -> some View {
+        if let label {
+            content
+                .accessibilityLabel { own in
+                    label
+                    own
+                }
+                .preference(key: PrismFieldTakenKey.self, value: true)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// The control of the field around it, if there is one: VoiceOver reads it with the
+    /// field's label before its own. The design's text field, text area and select take it
+    /// themselves; a control of the app's own takes it with this.
+    public func prismFieldControl() -> some View {
+        modifier(PrismFieldControl())
+    }
+}
+
 /// A field: its label and error message around a control.
+/// VoiceOver reads the control with the label (`prismFieldControl()`).
 /// `PrismField(label: Text("Email"), errorMessage: error.map(Text.init)) { TextField(…) }`
 public struct PrismField<Content: View>: View {
     public var variant: PrismFieldVariant?
@@ -51,6 +94,7 @@ public struct PrismField<Content: View>: View {
     public var label: Text?
     public var errorMessage: Text?
     var content: Content
+    @State private var taken = false
 
     public init(
         _ variant: PrismFieldVariant? = nil,
@@ -71,10 +115,16 @@ public struct PrismField<Content: View>: View {
     public var body: some View {
         let looks = PrismFieldLooks(variant, focused: focused, invalid: invalid)
         VStack(alignment: .leading, spacing: 0) {
-            if let label { label.prismLook(looks.label) }
+            if let label {
+                label.prismLook(looks.label).accessibilityHidden(taken)
+            }
             content
-            if let errorMessage { errorMessage.prismLook(looks.errorMessage) }
+                .environment(\.prismFieldLabel, label)
+            if let errorMessage {
+                errorMessage.prismLook(looks.errorMessage)
+            }
         }
         .prismLook(looks.root)
+        .onPreferenceChange(PrismFieldTakenKey.self) { taken = $0 }
     }
 }

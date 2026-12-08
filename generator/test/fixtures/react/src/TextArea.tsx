@@ -7,7 +7,7 @@ import {
   type Ref,
   type RefAttributes,
 } from "react";
-import { classNames, present } from "./helpers.js";
+import { classNames, present, useFieldControl } from "./helpers.js";
 
 /** The text area's variant. */
 export type TextAreaVariant = "inverse";
@@ -84,6 +84,7 @@ export const TextArea = forwardRef<
   if (!["plain", "rich_text"].includes(editor)) {
     throw new Error(`editor: ${JSON.stringify(editor)} is not one of "plain", "rich_text"`);
   }
+  const fieldControl = useFieldControl(invalid);
   if (editor === "rich_text") {
     if (disabled) {
       throw new Error(
@@ -138,6 +139,7 @@ export const TextArea = forwardRef<
     <textarea
       ref={ref as Ref<HTMLTextAreaElement>}
       disabled={disabled}
+      {...fieldControl}
       {...(rest as ComponentPropsWithoutRef<"textarea">)}
       className={classNames(
         "kit-text-area",

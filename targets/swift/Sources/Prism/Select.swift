@@ -120,6 +120,7 @@ public struct PrismSelect<Label: View, Content: View>: View {
         }
         .menuIndicator(.hidden)
         .prismPlainMenu()
+        .prismFieldControl()
         .prismLook(looks.root)
     }
 

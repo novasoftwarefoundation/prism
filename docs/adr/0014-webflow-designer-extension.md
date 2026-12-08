@@ -4,7 +4,7 @@ Status: proposed, 2026-11-09
 
 ## Context
 
-eyra.co is a Webflow site. Its developer copied Prism's colors into the site's variables by hand, as `primary`, `secondary`, `tertiary` and grey 1 to 6, and styles are bound to them. The copy drifts from Prism. The other tokens (sizes, families, weights) aren't in the site at all.
+A consumer's marketing site is built in Webflow. Its developer copied Prism's colors into the site's variables by hand, as `primary`, `secondary`, `tertiary` and grey 1 to 6, and styles are bound to them. The copy drifts from Prism. The other tokens (sizes, families, weights) aren't in the site at all.
 
 Webflow's variables can be written only through the Designer API, which runs inside an open Designer in an extension's iframe. There is no REST endpoint, so CI can't sync them. Webflow has five types of variable: color, size, number, percentage and font family ([Variables overview](https://developers.webflow.com/designer/reference/variables-overview)). It has none for typography or shadows.
 
